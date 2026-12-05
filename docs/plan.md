@@ -657,4 +657,4 @@ pushed to `https://github.com/xen38/Typ3`.
 ## Decision log
 
 - 2026-12-05 | Plan created from docs/Typ3 start.md | commit c75a46e
-- 2026-12-05 | Phase 1 started: project scaffold (package.json, tsconfig, vite, vitest, eslint, prettier), Tauri v2 scaffold, CM6 spike editor, failing TDD tests (registry detection + atomic write), format inventory under docs/format-inventory.md | commit pending
+- 2026-12-05 | Phase 1 started: project scaffold (package.json, tsconfig, vite, vitest, eslint, prettier), Tauri v2 scaffold, CM6 spike editor, failing TDD tests (registry detection + atomic write), format inventory under docs/format-inventory.md | commit ae8185a
