@@ -658,4 +658,4 @@ pushed to `https://github.com/xen38/Typ3`.
 
 - 2026-12-05 | Plan created from docs/Typ3 start.md | commit c75a46e
 - 2026-12-05 | Phase 1 started: project scaffold (package.json, tsconfig, vite, vitest, eslint, prettier), Tauri v2 scaffold, CM6 spike editor, failing TDD tests (registry detection + atomic write), format inventory under docs/format-inventory.md | commit ae8185a
-- 2026-12-05 | Phase 1 done: TypeScript strict passes, ESLint passes (0 errors), vitest 9 TDD tests fail as expected (red state — modules to be implemented in Phase 3), Q1 = standalone Tauri app, Q3 = Playwright | commit pending
+- 2026-12-05 | Phase 1 done: TypeScript strict passes, ESLint passes (0 errors), vitest 9 TDD tests fail as expected (red state — modules to be implemented in Phase 3), Q1 = standalone Tauri app, Q3 = Playwright | commit 7525cb1
