@@ -63,9 +63,14 @@ function decodeBody(body: Buffer, charset: Charset): string {
     return body.toString('utf16le');
   }
   if (charset === 'UTF-16BE') {
-    // Node decodes 'utf16be' at runtime even though @types/node's
-    // BufferEncoding type only lists 'utf16le'.
-    return body.toString('utf16be' as any);
+    // This Node.js build does not support 'utf16be' decoding directly.
+    // Swap bytes then decode as UTF-16 LE.
+    const swapped = Buffer.alloc(body.length);
+    for (let i = 0; i < body.length; i += 2) {
+      swapped[i] = body[i + 1]!;
+      swapped[i + 1] = body[i]!;
+    }
+    return swapped.toString('utf16le');
   }
   return body.toString('utf8');
 }
