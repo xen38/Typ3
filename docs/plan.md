@@ -2,7 +2,7 @@
 
 **Project:** Typ3 — Universal Text Editor
 **Source of truth:** `docs/Typ3 start.md` (requirements specification)
-**Status:** Phase 0 — not started
+**Status:** Phase 0 — done | Phase 1 — in progress
 **Repository:** https://github.com/xen38/Typ3 (branch: `main`)
 
 This document is the complete, phased technical guide for building and implementing Typ3.
@@ -653,3 +653,8 @@ Suggested per-session update block (append under section 9 or as a decision log 
 All Phase 0–8 deliverables complete, every acceptance criterion in section 8 verified,
 all tests green on `main`, all documentation committed under `docs/`, and the change
 pushed to `https://github.com/xen38/Typ3`.
+
+## Decision log
+
+- 2026-12-05 | Plan created from docs/Typ3 start.md | commit c75a46e
+- 2026-12-05 | Phase 1 started: project scaffold (package.json, tsconfig, vite, vitest, eslint, prettier), Tauri v2 scaffold, CM6 spike editor, failing TDD tests (registry detection + atomic write), format inventory under docs/format-inventory.md | commit pending
