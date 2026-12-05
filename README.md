@@ -1,6 +1,9 @@
-# Typ3
+<div align="center">
+  
+### Typ3
 
-Typ3 every file
+</div>
+
 
 <div align="center">
 
@@ -19,55 +22,75 @@ Typ3 every file
 
 ## Supported File Formats
 
-Typ3 supports all readable text files through a format registry based on extensions, filenames, MIME types, file signatures, and content detection.
+## A. Plain Text & Documentation
 
-### A. Plain Text & Documentation
+.txt  .md  .mdx  .markdown  .rst  .adoc   
+.asciidoc  .text  .log .diff .patch .csv .tsv
 
-.txt .md .mdx .markdown .rst .adoc .asciidoc .text .log .diff .patch .csv .tsv
+## B. Programming Languages
 
-### B. Programming Languages
+.ts  .tsx  .js  .jsx  .mjs  .cjs  .py  .pyw 
+.rs  .go  .java  .c  .h  .cpp  .cc  .hpp  .cs 
+.rb  .php  .swift  .kt  .kts  .dart  .lua  .r 
+.jl  .pl  .scala  .ex  .exs  .hs  .zig  .asm 
+.s  .sh  .bash  .zsh  .fish  .ps1  .psm1  .psd1 
+.bat  .cmd  .sql
 
-.ts .tsx .js .jsx .mjs .cjs .py .pyw .rs .go .java .c .h .cpp .cc .hpp .cs .rb .php .swift .kt .kts .dart .lua .r .jl .pl .scala .ex .exs .hs .zig .asm .s .sh .bash .zsh .fish .ps1 .psm1 .psd1 .bat .cmd .sql
+## C. Web & Markup
 
-### C. Web & Markup
+.html  .htm  .css  .scss  .sass  .less  .svg 
+.xml  .xhtml  .vue  .svelte  .astro  .graphql  .gql
 
-.html .htm .css .scss .sass .less .svg .xml .xhtml .vue .svelte .astro .graphql .gql
+## D. Structured Data & Configuration
 
-### D. Structured Data & Configuration
+.json  .jsonc  .json5  .jsonl  .yaml  .yml 
+.toml  .ini  .cfg  .conf  .properties  .env
 
-.json .jsonc .json5 .jsonl .yaml .yml .toml .ini .cfg .conf .properties .env
+**Special filenames:** 
+Dockerfile   Containerfile   Makefile   Justfile
+CMakeLists.txt   Gemfile   Rakefile   Procfile
+.gitignore   .gitattributes   .editorconfig
+.npmrc   .nvmrc   .prettierrc   .eslintrc   .babelrc
 
-**Special filenames:** Dockerfile, Containerfile, Makefile, Justfile, CMakeLists.txt, Gemfile, Rakefile, Procfile, .gitignore, .gitattributes, .editorconfig, .npmrc, .nvmrc, .prettierrc, .eslintrc, .babelrc
+## E. AI Agent Formats
 
-### E. AI Agent Formats
+.jsonl event streams   agent conversations   message histories
+execution traces   .json structured state   memory   agent config
+session records   .yaml/.yml/.toml memory and state files
+Agent scratchpads   context files   instructions   rules
+prompt templates   skill definitions   tool-call records
 
-.jsonl event streams, agent conversations, message histories, execution traces. .json structured state, memory, agent config, session records. .yaml/.yml/.toml memory and state files. Agent scratchpads, context files, instructions, rules, prompt templates, skill definitions, tool-call records.
+**Special agent filenames:** 
+AGENTS.md  CLAUDE.md  GEMINI.md, 
+.cursorrules  SKILL.md  README.md
 
-**Special agent filenames:** AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules, SKILL.md, README.md
+## F. Non-Text / Binary Files
 
-### F. Non-Text / Binary Files
-
-PDF, DOCX, and other binary containers -> read-only / preview adapters -> extracted text where applicable -> clear read-only status -> never silently convert or overwrite as plain text.
+PDF, DOCX, and other binary containers 
+-> read-only / preview adapters 
+-> extracted text where applicable 
+-> clear read-only status 
+-> never silently convert or overwrite as plain text.
 
 ---
 
 ## For Humans
 
-### Opening & editing files
+## Opening & editing files
 - Open any readable text file Typ3 detects the format, encoding, and line endings automatically.
 - Edit with CodeMirror 6 syntax highlighting (where a language adapter exists; plain-text fallback otherwise).
 - Save preserves the original file location, extension, format, encoding, and line endings.
 - Save As uses Typ3's own internal tab no separate OS window.
 - New file setup: filename directory format confirmation open in editor.
 
-### Interface
+## Interface
 - Tabs for multiple documents, with optional column splits (1, 2, 3, or 4 columns).
 - Sidebar with File menu (Create, Save, Save As), theme switcher, and shortcuts.
 - Status bar showing format, encoding, line ending, and dirty state.
 - Full keyboard operability every action reachable via shortcuts.
 - Theme toggle day sunset night, persisted across sessions.
 
-### File integrity
+## File integrity
 - Atomic writes temp file fsync atomic rename never truncate in place.
 - Encoding line-ending preservation UTF-8, UTF-8 BOM, UTF-16, LF, CRLF, CR.
 - External modification detection conflict warning when another process changes an open file.
@@ -79,7 +102,7 @@ PDF, DOCX, and other binary containers -> read-only / preview adapters -> extrac
 
 Typ3 exposes a deterministic typed agent API 10 structured operations over the same document system used by the UI.
 
-### Agent API operations
+## Agent API operations
 
 | Operation | Description |
 |---|---|
@@ -94,7 +117,7 @@ Typ3 exposes a deterministic typed agent API 10 structured operations over the s
 | saveDocument | Save changes to disk (atomic write preserves encoding/format). |
 | detectConflicts | Detect on-disk modification conflicts via mtime comparison. |
 
-### Example: opening and reading a document
+## Example: opening and reading a document
 
 ```ts
 import { AgentApiImpl } from './src/agent/agent-api';
@@ -126,7 +149,7 @@ await agent.execute({
 });
 ```
 
-### Example: editing a JSONL record
+## Example: editing a JSONL record
 
 ```ts
 await agent.execute({
@@ -140,7 +163,7 @@ await agent.execute({
 });
 ```
 
-### Example: validating a document
+## Example: validating a document
 
 ```ts
 const validation = await agent.execute({
@@ -156,13 +179,13 @@ const validation = await agent.execute({
 
 Typ3 is separated into seven independent but interoperable layers:
 
-Layer 1: Editor UI (React + CM6) tabs, splits, themes, sidebar
-Layer 2: Editor Core document state, edits, versioning
-Layer 3: Format Registry format identification & capabilities
-Layer 4: Format Handlers language/format-specific behavior
-Layer 5: Validation Engine syntax checking, diagnostics
-Layer 6: File I/O Layer read/write, encoding, atomic save
-Layer 7: Agent Interface 10 typed operations for AI agents
+# Layer 1: Editor UI (React + CM6) tabs, splits, themes, sidebar
+# Layer 2: Editor Core document state, edits, versioning
+# Layer 3: Format Registry format identification & capabilities
+# Layer 4: Format Handlers language/format-specific behavior
+# Layer 5: Validation Engine syntax checking, diagnostics
+# Layer 6: File I/O Layer read/write, encoding, atomic save
+# Layer 7: Agent Interface 10 typed operations for AI agents
 
 The editor remains modular new formats and capabilities can be added without changing core.
 
@@ -297,7 +320,7 @@ git push origin feature/short-name open a PR
 
 <div align="center">
 
-Typ3
+### Typ3
 
 [![GitHub](https://img.shields.io/badge/GitHub-xen38/Typ3-2563eb?style=for-the-badge&logo=github)](https://github.com/xen38/Typ3)
 [![Issues](https://img.shields.io/badge/Issues-Open-ef4444?style=for-the-badge&logo=github)](https://github.com/xen38/Typ3/issues)
