@@ -1,6 +1,6 @@
 <div align="center">
   
-###Typ3
+### Typ3
 
 <div align="center">
 
@@ -15,7 +15,7 @@
 
 </div>
 
-#Typ3 every file
+# Typ3 every file
 
 
 ## Supported File Formats
