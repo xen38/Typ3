@@ -1,0 +1,151 @@
+/**
+ * AppShell (Phase 4): top-level Typ3 UI composition.
+ *
+ * Layout: custom title bar + thin dark-grey sidebar + editing area with
+ * user-driven splits (1-4 columns). Internal overlays: new-file, Save As,
+ * shortcuts. Themeable via ThemeProvider.
+ */
+
+import { useEffect, useRef, useState } from 'react';
+import { createDocument, type Document } from '../core/document';
+import { ThemeProvider, useTheme } from './theme-manager';
+import { LayoutModelImpl } from './layout-model';
+import type { SplitCount } from './layout';
+import { Sidebar } from './components/Sidebar';
+import { TabBar } from './components/TabBar';
+import { EditorPane } from './components/EditorPane';
+import { StatusBar } from './components/StatusBar';
+import { WindowControls } from './components/WindowControls';
+import { NewFileTab } from './components/NewFileTab';
+import { SaveAsTab } from './components/SaveAsTab';
+import { ShortcutsTab } from './components/ShortcutsTab';
+import './theme.css';
+
+const GRID_CLASS: Record<number, string> = {
+  1: 'one-col',
+  2: 'two-cols',
+  3: 'three-cols',
+  4: 'four-squares',
+};
+
+export default function AppShell() {
+  const { theme, setTheme } = useTheme();
+
+  const [docs, setDocs] = useState<Record<string, Document>>({});
+  const [newFileOpen, setNewFileOpen] = useState(false);
+  const [saveAsOpen, setSaveAsOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  // Layout model is the source of truth for tabs/splits; subscribe to re-render.
+  const layoutRef = useRef(new LayoutModelImpl());
+  const [, setRender] = useState(0);
+  useEffect(() => {
+    const unsub = layoutRef.current.subscribe(() => setRender((n) => n + 1));
+    return unsub;
+  }, []);
+  const layout = layoutRef.current;
+
+  const activeDocId = layout.activeTab?.docId ?? null;
+  const activeDoc = activeDocId ? docs[activeDocId] : null;
+
+  const allTabs = layout.columns.flatMap((c) =>
+    c.tabs.map((t) => ({ ...t, columnId: c.id }))
+  );
+
+  const handleDocChange = (docId: string, next: Document) => {
+    setDocs((prev) => ({ ...prev, [docId]: next }));
+  };
+
+  const handleCloseTab = (tabId: string) => {
+    layout.closeTab(tabId);
+    // Keep document in memory (may reopen); do not delete from docs.
+  };
+
+  const handleNewFile = () => setNewFileOpen(true);
+  const handleNewFileDone = (values: { name: string; directory: string; format: string }) => {
+    setNewFileOpen(false);
+    const doc = createDocument('', null);
+    doc.formatId = values.format;
+    layout.openTab(doc.id);
+    setDocs((prev) => ({ ...prev, [doc.id]: doc }));
+  };
+
+  const handleSaveAsDone = (_values: { folder: string; filename: string; format: string }) => {
+    setSaveAsOpen(false);
+    // Save As persistence wired to Tauri in Phase 5; mark active doc saved.
+    if (activeDoc) {
+      handleDocChange(activeDoc.id, { ...activeDoc, dirty: false });
+    }
+  };
+
+  const handleSplit = (count: number) => {
+    layout.split(count as SplitCount);
+  };
+
+  const handleUnsplit = () => {
+    layout.unsplit();
+  };
+
+  const gridClass = GRID_CLASS[layout.splitCount] ?? 'one-col';
+
+  return (
+    <ThemeProvider>
+      <div className="typ3-shell" style={{ height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column' }}>
+        <header className="typ3-titlebar">
+          <span className="typ3-app-name">Typ3</span>
+          <WindowControls />
+        </header>
+        <div className="typ3-shell" style={{ flex: 1, overflow: 'hidden' }}>
+          <Sidebar
+            onNewFile={handleNewFile}
+            onOpenFile={handleNewFile}
+            onSplit={handleSplit}
+            onUnsplit={handleUnsplit}
+            onShortcuts={() => setShortcutsOpen(true)}
+            onThemeChange={setTheme}
+            currentTheme={theme}
+          />
+          <div className="typ3-editing-area">
+            <TabBar
+              tabs={allTabs}
+              onActivate={(tabId) => layout.activateTab(tabId)}
+              onClose={handleCloseTab}
+              onNewFile={handleNewFile}
+            />
+            <div className={`typ3-editor-grid ${gridClass}`} style={{ flex: 1, overflow: 'hidden' }}>
+              {layout.columns.map((column) => {
+                const tabId = column.activeTabId;
+                const doc = tabId ? docs[tabId] : null;
+                if (!tabId || !doc) {
+                  return (
+                    <div key={column.id} className="typ3-editor-pane" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--typ3-text-muted)' }}>
+                      No document
+                    </div>
+                  );
+                }
+                return (
+                  <EditorPane
+                    key={tabId}
+                    doc={doc}
+                    onChange={(next) => handleDocChange(tabId, next)}
+                  />
+                );
+              })}
+            </div>
+            {activeDoc && (
+              <StatusBar
+                formatId={activeDoc.formatId}
+                encoding={activeDoc.encoding}
+                dirty={activeDoc.dirty}
+                diagnostics={{ errors: 0, warnings: 0 }}
+              />
+            )}
+          </div>
+        </div>
+        <NewFileTab open={newFileOpen} onClose={() => setNewFileOpen(false)} onDone={handleNewFileDone} />
+        <SaveAsTab open={saveAsOpen} onClose={() => setSaveAsOpen(false)} onDone={handleSaveAsDone} currentFormat={activeDoc?.formatId ?? 'plain-text'} />
+        <ShortcutsTab open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      </div>
+    </ThemeProvider>
+  );
+}

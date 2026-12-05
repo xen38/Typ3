@@ -10,7 +10,7 @@
  */
 
 import type { Document } from '../core/document';
-import { EditorState } from '@codemirror/state';
+import { EditorState, type Extension } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { defaultKeymap, history } from '@codemirror/commands';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
@@ -20,7 +20,7 @@ const DEFAULT_WIDTH = 800;
 const DEFAULT_HEIGHT = 600;
 
 /** Builds the CM6 state for a document: plain text, line numbers, keymap, history. */
-function createEditorState(doc: Document): EditorState {
+function createEditorState(doc: Document, extra: Extension[] = []): EditorState {
   return EditorState.create({
     doc: doc.text,
     extensions: [
@@ -28,6 +28,7 @@ function createEditorState(doc: Document): EditorState {
       keymap.of(defaultKeymap),
       history(),
       syntaxHighlighting(defaultHighlightStyle),
+      ...extra,
     ],
   });
 }
@@ -35,8 +36,13 @@ function createEditorState(doc: Document): EditorState {
 /**
  * Creates a CM6 EditorView in `container` showing `doc.text`.
  * Throws a descriptive error if container or document is missing.
+ * `onUpdate`, when provided, fires whenever the editor content changes.
  */
-export function createEditor(container: HTMLElement, doc: Document): EditorView {
+export function createEditor(
+  container: HTMLElement,
+  doc: Document,
+  onUpdate?: () => void,
+): EditorView {
   if (!container) {
     throw new Error('createEditor: a container element is required');
   }
@@ -44,8 +50,13 @@ export function createEditor(container: HTMLElement, doc: Document): EditorView 
     throw new Error('createEditor: a document is required');
   }
 
+  const extra: Extension[] = [];
+  if (onUpdate) {
+    extra.push(EditorView.updateListener.of(() => onUpdate()));
+  }
+
   const view = new EditorView({
-    state: createEditorState(doc),
+    state: createEditorState(doc, extra),
     parent: container,
   });
 
