@@ -35,7 +35,13 @@ module.exports = [
     ...tsTypeChecked,
     languageOptions: {
       ...tsTypeChecked.languageOptions,
-      globals: { document: 'writable', window: 'readonly', navigator: 'readonly' },
+      globals: {
+        document: 'writable',
+        window: 'readonly',
+        navigator: 'readonly',
+        Buffer: 'readonly',
+        process: 'readonly',
+      },
     },
   },
   {
