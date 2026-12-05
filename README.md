@@ -263,15 +263,7 @@ A release will be published on GitHub Releases after the program is tested end-t
 
 ### Contributing
 
-Typ3 follows a review test commit push workflow:
-
-- git checkout main git pull --ff-only
-- git checkout -b feature/short-name
-- Implement a small testable piece
-- Run npm run lint npm run test
-- git add -A git commit -m type(scope): subject
-- git push origin feature/short-name open a PR
-
+*feel free..*
 ---
 
 <div align="center">
