@@ -14,9 +14,8 @@ export default function App() {
       extensions: [
         lineNumbers(),
         history(),
-        defaultKeymap,
-        historyKeymap,
-        keymap.of([{ key: 'Mod-s', run: () => console.log('save') }]),
+        keymap.of(defaultKeymap),
+        keymap.of(historyKeymap),
       ],
     });
 

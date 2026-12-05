@@ -2,7 +2,7 @@
 
 **Project:** Typ3 — Universal Text Editor
 **Source of truth:** `docs/Typ3 start.md` (requirements specification)
-**Status:** Phase 0 — done | Phase 1 — in progress
+**Status:** Phase 0 — done | Phase 1 — done | Phase 2 — next
 **Repository:** https://github.com/xen38/Typ3 (branch: `main`)
 
 This document is the complete, phased technical guide for building and implementing Typ3.
@@ -639,9 +639,9 @@ Suggested per-session update block (append under section 9 or as a decision log 
 
 | # | Question / risk | Decision |
 |---|---|---|
-| Q1 | Is Typ3 a standalone Tauri app or a module embedded inside Syn (referenced in the spec)? | Pending — confirm before Phase 2; layers/interfaces stay identical either way |
+| Q1 | Is Typ3 a standalone Tauri app or a module embedded inside Syn (referenced in the spec)? | Standalone Tauri v2 desktop app (this repo is Typ3 itself). Layers/interfaces identical either way. Decided 2026-12-05 | commit aba9f23 |
 | Q2 | Which CM6 language packages cover all of section 4; which need community Lezer grammars? | To be inventoried in Phase 1 |
-| Q3 | E2E automation tooling for a Tauri window (Playwright vs Tauri-native)? | Decide in Phase 0/4 |
+| Q3 | E2E automation tooling for a Tauri window (Playwright vs Tauri-native)? | Playwright — mature cross-platform E2E, can drive the built Tauri window. Decided 2026-12-05 | commit aba9f23 |
 | Q4 | Auto-updater and code-signing for release builds? | Phase 8 |
 | R1 | Binary files: preview vs read-only decision per format | Phase 5, category G adapters |
 | R2 | Large-file virtualization performance on very long lines | Phase 3, measure with performance tests |
@@ -658,3 +658,4 @@ pushed to `https://github.com/xen38/Typ3`.
 
 - 2026-12-05 | Plan created from docs/Typ3 start.md | commit c75a46e
 - 2026-12-05 | Phase 1 started: project scaffold (package.json, tsconfig, vite, vitest, eslint, prettier), Tauri v2 scaffold, CM6 spike editor, failing TDD tests (registry detection + atomic write), format inventory under docs/format-inventory.md | commit ae8185a
+- 2026-12-05 | Phase 1 done: TypeScript strict passes, ESLint passes (0 errors), vitest 9 TDD tests fail as expected (red state — modules to be implemented in Phase 3), Q1 = standalone Tauri app, Q3 = Playwright | commit pending
