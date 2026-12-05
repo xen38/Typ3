@@ -23,7 +23,9 @@ const tsTypeChecked = {
     ...react.configs.recommended.rules,
     ...prettierConfig.rules,
     'react/react-in-jsx-scope': 'off',
-    'no-unused-vars': ['error', { args: 'none' }],
+    // The TypeScript-aware rule below understands enum members; the core
+    // rule falsely flags them when referenced via property access.
+    'no-unused-vars': 'off',
     '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     '@typescript-eslint/consistent-type-imports': 'warn',
   },
