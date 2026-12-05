@@ -54,11 +54,11 @@
 
 ## E. AI Agent Formats
 
-*.jsonl event streams   agent conversations   message histories*
-*execution traces   .json structured state   memory   agent config*
-*session records   .yaml/.yml/.toml memory and state files*
-*Agent scratchpads   context files   instructions   rules*
-*prompt templates   skill definitions   tool-call records*
+- *.jsonl event streams   agent conversations   message histories*
+- *execution traces   .json structured state   memory   agent config*
+- *session records   .yaml/.yml/.toml memory and state files*
+- *Agent scratchpads   context files   instructions   rules*
+- *prompt templates   skill definitions   tool-call records*
 
 **Special agent filenames:** 
 AGENTS.md  CLAUDE.md  GEMINI.md, 
