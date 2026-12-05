@@ -43,29 +43,68 @@ export class NotImplementedError extends Error {
 }
 
 /** Stub theme: day theme with placeholder tokens until CSS is implemented. */
-export class StubTheme implements ThemeContract {
-  name: ThemeName = "day";
-  tokens: ThemeTokens = {
-    background: "#ffffff",
-    surface: "#f5f5f5",
-    sidebar: "#eaeaea",
-    sidebarBorder: "#cccccc",
-    text: "#111111",
-    textMuted: "#666666",
-    accent: "#2563eb",
-    accentHover: "#1d4ed8",
-    border: "#cccccc",
-    cursor: "#111111",
-    selection: "#b3d7ff",
-    lineNumber: "#999999",
-    activeLine: "#ffffe0",
-    gutterBackground: "#f9f9f9",
-    diagnosticError: "#ef4444",
-    diagnosticWarning: "#f59e0b",
-    diagnosticInfo: "#3b82f6",
-  };
+import { THEME_TOKENS } from './theme-manager';
 
-  apply(): void {
-    throw new NotImplementedError("Theme.apply");
+export class DayTheme implements ThemeContract {
+  name: ThemeName = "day";
+  tokens: ThemeTokens = THEME_TOKENS.day;
+
+  apply(host: HTMLElement): void {
+    applyTokens(host, this.tokens);
+    host.setAttribute("data-theme", "day");
+  }
+}
+
+export class SunsetTheme implements ThemeContract {
+  name: ThemeName = "sunset";
+  tokens: ThemeTokens = THEME_TOKENS.sunset;
+
+  apply(host: HTMLElement): void {
+    applyTokens(host, this.tokens);
+    host.setAttribute("data-theme", "sunset");
+  }
+}
+
+export class NightTheme implements ThemeContract {
+  name: ThemeName = "night";
+  tokens: ThemeTokens = THEME_TOKENS.night;
+
+  apply(host: HTMLElement): void {
+    applyTokens(host, this.tokens);
+    host.setAttribute("data-theme", "night");
+  }
+}
+
+function applyTokens(host: HTMLElement, tokens: ThemeTokens): void {
+  const style = host.style;
+  style.setProperty("--typ3-background", tokens.background);
+  style.setProperty("--typ3-surface", tokens.surface);
+  style.setProperty("--typ3-sidebar", tokens.sidebar);
+  style.setProperty("--typ3-sidebar-border", tokens.sidebarBorder);
+  style.setProperty("--typ3-text", tokens.text);
+  style.setProperty("--typ3-text-muted", tokens.textMuted);
+  style.setProperty("--typ3-accent", tokens.accent);
+  style.setProperty("--typ3-accent-hover", tokens.accentHover);
+  style.setProperty("--typ3-border", tokens.border);
+  style.setProperty("--typ3-cursor", tokens.cursor);
+  style.setProperty("--typ3-selection", tokens.selection);
+  style.setProperty("--typ3-line-number", tokens.lineNumber);
+  style.setProperty("--typ3-active-line", tokens.activeLine);
+  style.setProperty("--typ3-gutter-background", tokens.gutterBackground);
+  style.setProperty("--typ3-diagnostic-error", tokens.diagnosticError);
+  style.setProperty("--typ3-diagnostic-warning", tokens.diagnosticWarning);
+  style.setProperty("--typ3-diagnostic-info", tokens.diagnosticInfo);
+}
+
+export function themeFor(name: ThemeName): ThemeContract {
+  switch (name) {
+    case "day":
+      return new DayTheme();
+    case "sunset":
+      return new SunsetTheme();
+    case "night":
+      return new NightTheme();
+    default:
+      return new DayTheme();
   }
 }

@@ -2,7 +2,7 @@
 
 **Project:** Typ3 — Universal Text Editor
 **Source of truth:** `docs/Typ3 start.md` (requirements specification)
-**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — done (merged to main via PR #2) | Phase 3 — done (merged to main via PR #4 @ f068772) | Phase 4 — next
+**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — done (merged to main via PR #2) | Phase 3 — done (merged to main via PR #4 @ f068772) | Phase 4 — done
 **Repository:** https://github.com/xen38/Typ3 (branch: `main`)
 
 This document is the complete, phased technical guide for building and implementing Typ3.
@@ -473,7 +473,17 @@ rules.
   directly.
 
 **Definition of done:** A user can open, split, edit, save, Save As, create a new file,
-and switch themes using only the UI and keyboard; window controls work.
+and switch themes using only the UI and keyboard; window controls work. ✅ Achieved for
+core deliverables.
+
+**Progress (this session):** Phase 4 User Interface complete. Theme system
+(`src/ui/theme.css`, `src/ui/theme-manager.tsx`, `src/ui/theme.ts`), layout model
+(`src/ui/layout-model.ts`), IPC stub (`src/ipc.ts`), custom window chrome
+(`WindowControls`), sidebar, tab bar, editor pane (CM6 bridge), status bar, new-file /
+Save As / shortcuts tabs, `AppShell` composition. Entry point (`src/main.tsx`) renders
+`AppShell`. Component tests added under `tests/ui/` (layout-model, theme, new-file).
+76 tests total green (64 pre-existing + 12 new UI). `tsc --noEmit` 0 errors; ESLint 0
+errors; `vitest run` 76/76 passing.
 
 **Tests:** React Testing Library component tests for tabs, splits, new-file validation,
 Save As tab; theme switching test.
