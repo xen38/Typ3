@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { promises as fs } from 'fs';
 import os from 'os';
 import path from 'path';
+import { atomicWrite } from '../../src/io/atomic-write';
 
 // TDD: These tests exist before the atomic write implementation.
 // They should FAIL until the file I/O layer is implemented in Phase 3.
@@ -18,8 +19,6 @@ describe('File I/O - Atomic Write', () => {
   });
 
   it('writes file atomically without leaving temp files', async () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { atomicWrite } = require('../src/io/atomic-write');
     const target = path.join(testDir, 'test.txt');
 
     await atomicWrite(target, 'hello world', { encoding: 'utf8' });
@@ -34,8 +33,6 @@ describe('File I/O - Atomic Write', () => {
   });
 
   it('preserves encoding on write', async () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { atomicWrite } = require('../src/io/atomic-write');
     const target = path.join(testDir, 'utf16.txt');
 
     await atomicWrite(target, 'héllo', { encoding: 'utf16le', bom: true });
@@ -46,8 +43,6 @@ describe('File I/O - Atomic Write', () => {
   });
 
   it('preserves line endings on write', async () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { atomicWrite } = require('../src/io/atomic-write');
     const target = path.join(testDir, 'crlf.txt');
 
     await atomicWrite(target, 'line1\r\nline2\r\n', { lineEndings: 'CRLF' });
