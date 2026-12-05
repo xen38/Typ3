@@ -20,8 +20,6 @@
 
 ## Supported File Formats
 
-Typ3 supports **all readable text files** through a format registry based on extensions, filenames, MIME types, file signatures, and content detection.
-
 ### A. Plain Text & Documentation
 
 `.txt` `.md` `.mdx` `.markdown` `.rst` `.adoc` `.asciidoc` `.text` `.log` `.diff` `.patch` `.csv` `.tsv`
@@ -46,11 +44,7 @@ Typ3 supports **all readable text files** through a format registry based on ext
 
 **Special agent filenames:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `SKILL.md`, `README.md`
 
-### F. Universal Text Fallback
-
-Unknown extensions → detect readable text → open in universal plain-text editor → preserve encoding, line endings, content → allow editing and saving → neutral file-type indicator.
-
-### G. Non-Text / Binary Files
+### F. Non-Text / Binary Files
 
 PDF, DOCX, and other binary containers → read-only / preview adapters → extracted text where applicable → clear read-only status → never silently convert or overwrite as plain text.
 
