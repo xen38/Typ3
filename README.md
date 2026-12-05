@@ -1,5 +1,3 @@
-<div align="center">
-  
 # *Typ3*
 
 </div>
