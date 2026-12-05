@@ -19,8 +19,10 @@ export interface FormatCapabilities {
 }
 
 export interface DetectionHint {
-  extension: string; // e.g. ".md", ".jsonl" (lowercase, with dot)
-  basename: string;  // e.g. "Dockerfile", "Makefile" (no extension)
+  extension: string;    // e.g. ".md", ".jsonl" (lowercase, with dot)
+  basename: string;     // e.g. "Dockerfile", "Makefile" (extension stripped)
+  name?: string;        // full filename e.g. "AGENTS.md", ".gitignore" (with extension),
+                        // used to match dotted special filenames
   mime: string | null;
   firstBytes: Uint8Array | null; // BOM / magic bytes probe
 }

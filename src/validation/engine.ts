@@ -84,6 +84,205 @@ function validatePlain(): Diagnostic[] {
   return [];
 }
 
+function validateYaml(text: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex]!;
+    // YAML forbids tab characters for indentation.
+    if (/^\t/.test(line)) {
+      diagnostics.push({
+        ruleId: 'yaml.indent',
+        message: 'YAML does not allow tab characters for indentation',
+        severity: 'error',
+        startLine: lineIndex,
+        startCol: 0,
+        endLine: lineIndex,
+        endCol: 1,
+        version: 0,
+      });
+    }
+    // Detect unbalanced double or single quotes on the same line.
+    const doubleQuotes = (line.match(/"/g) || []).length;
+    const singleQuotes = (line.match(/'/g) || []).length;
+    if (doubleQuotes % 2 !== 0 || singleQuotes % 2 !== 0) {
+      diagnostics.push({
+        ruleId: 'yaml.quote',
+        message: 'unbalanced quotes',
+        severity: 'error',
+        startLine: lineIndex,
+        startCol: 0,
+        endLine: lineIndex,
+        endCol: line.length,
+        version: 0,
+      });
+    }
+  }
+  return diagnostics;
+}
+
+function validateToml(text: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  const sectionRe = /^\[([^\]]+)\]$/;
+  const kvRe = /^[A-Za-z0-9_-]+\s*=/;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const trimmed = lines[lineIndex]!.trim();
+    if (trimmed === '' || trimmed.startsWith('#')) {
+      continue;
+    }
+    if (!sectionRe.test(trimmed) && !kvRe.test(trimmed)) {
+      diagnostics.push({
+        ruleId: 'toml.syntax',
+        message: 'invalid TOML line',
+        severity: 'error',
+        startLine: lineIndex,
+        startCol: 0,
+        endLine: lineIndex,
+        endCol: lines[lineIndex]!.length,
+        version: 0,
+      });
+    }
+  }
+  return diagnostics;
+}
+
+function validateXml(text: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  const stack: { tag: string; line: number }[] = [];
+  const tagRe = /<(\/?)([A-Za-z][A-Za-z0-9-]*)([^>]*)?>/g;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex]!;
+    let match: RegExpExecArray | null;
+    tagRe.lastIndex = 0;
+    while ((match = tagRe.exec(line)) !== null) {
+      const isClosing = match[1] === '/';
+      const tag = match[2]!;
+      const full = match[0]!;
+      const selfClosing = full.trim().endsWith('/>');
+      if (isClosing) {
+        const top = stack.pop();
+        if (top === undefined || top.tag !== tag) {
+          diagnostics.push({
+            ruleId: 'xml.tag',
+            message: `unmatched closing tag </${tag}>`,
+            severity: 'error',
+            startLine: lineIndex,
+            startCol: match.index,
+            endLine: lineIndex,
+            endCol: match.index + full.length,
+            version: 0,
+          });
+        }
+      } else if (!selfClosing) {
+        stack.push({ tag, line: lineIndex });
+      }
+    }
+  }
+  for (const entry of stack) {
+    diagnostics.push({
+      ruleId: 'xml.tag',
+      message: `unclosed tag <${entry.tag}>`,
+      severity: 'error',
+      startLine: entry.line,
+      startCol: 0,
+      endLine: entry.line,
+      endCol: 0,
+      version: 0,
+    });
+  }
+  return diagnostics;
+}
+
+function validateDelimited(
+  text: string,
+  delimiter: string,
+  ruleId: string
+): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  let expected: number | null = null;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex]!;
+    if (line.trim() === '') {
+      continue;
+    }
+    const columns = line.split(delimiter).length;
+    if (expected === null) {
+      expected = columns;
+    } else if (columns !== expected) {
+      diagnostics.push({
+        ruleId,
+        message: 'inconsistent column count',
+        severity: 'error',
+        startLine: lineIndex,
+        startCol: 0,
+        endLine: lineIndex,
+        endCol: line.length,
+        version: 0,
+      });
+    }
+  }
+  return diagnostics;
+}
+
+function validateCsv(text: string): Diagnostic[] {
+  return validateDelimited(text, ',', 'csv.columns');
+}
+
+function validateTsv(text: string): Diagnostic[] {
+  return validateDelimited(text, '\t', 'csv.columns');
+}
+
+function validateEnv(text: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  const kvRe = /^[A-Za-z_][A-Za-z0-9_]*=.*/;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const trimmed = lines[lineIndex]!.trim();
+    if (trimmed === '' || trimmed.startsWith('#') || trimmed.startsWith('//')) {
+      continue;
+    }
+    if (!kvRe.test(trimmed)) {
+      diagnostics.push({
+        ruleId: 'env.syntax',
+        message: 'invalid env line (expected KEY=VALUE)',
+        severity: 'error',
+        startLine: lineIndex,
+        startCol: 0,
+        endLine: lineIndex,
+        endCol: lines[lineIndex]!.length,
+        version: 0,
+      });
+    }
+  }
+  return diagnostics;
+}
+
+function validateDiff(text: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  const okRe =
+    /^( |\+|-|\\|--- |\+\+\+ |@@ |diff |index |Binary |$)/;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex]!;
+    if (!okRe.test(line)) {
+      diagnostics.push({
+        ruleId: 'diff.syntax',
+        message: 'invalid diff line',
+        severity: 'warning',
+        startLine: lineIndex,
+        startCol: 0,
+        endLine: lineIndex,
+        endCol: line.length,
+        version: 0,
+      });
+    }
+  }
+  return diagnostics;
+}
+
 function builtinValidator(formatId: string): (text: string) => Diagnostic[] {
   switch (formatId) {
     case 'json':
@@ -92,6 +291,21 @@ function builtinValidator(formatId: string): (text: string) => Diagnostic[] {
       return validateJson;
     case 'jsonl':
       return validateJsonl;
+    case 'yaml':
+      return validateYaml;
+    case 'toml':
+      return validateToml;
+    case 'xml':
+      return validateXml;
+    case 'csv':
+      return validateCsv;
+    case 'tsv':
+      return validateTsv;
+    case 'env':
+      return validateEnv;
+    case 'diff':
+    case 'patch':
+      return validateDiff;
     case 'plain-text':
     case 'markdown':
     default:

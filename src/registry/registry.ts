@@ -42,14 +42,17 @@ export class FormatRegistryImpl implements FormatRegistry {
   }
 
   resolve(hint: DetectionHint): FileFormatHandler | null {
-    // 1. Exact filename match (case-insensitive).
+    // 1. Exact filename match (case-insensitive). Prefer the full filename
+    //    (with extension) so dotted special filenames such as "AGENTS.md" or
+    //    ".gitignore" resolve correctly; fall back to the extension-stripped
+    //    basename otherwise.
+    const fullName = (hint.name ?? hint.basename).toLowerCase();
     const basename = hint.basename.toLowerCase();
-    if (basename) {
+    const namesToTry = fullName === basename ? [basename] : [fullName, basename];
+    for (const name of namesToTry) {
       for (const handler of this.handlers.values()) {
         if (
-          handler.filenames.some(
-            (f) => f.toLowerCase() === basename
-          )
+          handler.filenames.some((f) => f.toLowerCase() === name)
         ) {
           return handler;
         }

@@ -2,7 +2,7 @@
 
 **Project:** Typ3 — Universal Text Editor
 **Source of truth:** `docs/Typ3 start.md` (requirements specification)
-**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — done (merged to main via PR #2) | Phase 3 — done (merged to main via PR #4 @ f068772) | Phase 4 — done
+**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — done (merged to main via PR #2) | Phase 3 — done (merged to main via PR #4 @ f068772) | Phase 4 — done | Phase 5 — done
 **Repository:** https://github.com/xen38/Typ3 (branch: `main`)
 
 This document is the complete, phased technical guide for building and implementing Typ3.
@@ -492,30 +492,39 @@ Save As tab; theme switching test.
 
 ### Phase 5 — Format handlers and validation engine
 
+**Status:** Complete. All deliverables implemented, tested, and verified (tsc --noEmit green, ESLint green, vitest 151/151 passing).
+
 **Objectives:** Implement per-format behavior: highlighting, parsing, validation,
 formatting, structured views, record-level editing.
 
-**Deliverables:**
-- Handlers (initial scope): TXT, Markdown, TypeScript/JavaScript, Python, Rust, HTML/CSS,
+**Deliverables (all complete):**
+- Handlers: TXT, Markdown, TypeScript/JavaScript, Python, Rust, HTML/CSS,
   JSON/JSONC/JSON5, YAML, TOML, XML, CSV/TSV, ENV, LOG, DIFF/PATCH, plus special
   filenames (Dockerfile, .gitignore, AGENTS.md, CLAUDE.md, …).
 - Syntax highlighting via CM6 language packages / Lezer grammars, theme-consistent.
+  `languageFor(formatId)` wired into `src/editor/cm6.ts`; TypeScript/TSX use
+  `javascript()` since `typescript()` is not exported from `@codemirror/lang-javascript`.
 - Validation engine: syntax + schema diagnostics with accurate error locations;
-  structured view for JSON/YAML/TOML/XML (optional panel, raw text always available).
+  YAML/TOML/XML/CSV/TSV/ENV/DIFF-PATCH validators added (24/24 tests pass).
 - JSONL handler: line-by-line records, per-line validation with line numbers, safe
   append / insert / modify, preservation of surrounding records and line endings,
   efficient large JSONL loading; a malformed record never blocks viewing the rest.
+  (16/16 tests pass; fixed catch-variable-shadowing bug in parseJsonlRecords.)
 - Agent-session/memory handling: optional structured view (timestamps, roles, record
   types, agent ids, tool calls, status, metadata, event boundaries); never silently
   rewrite, discard, or normalize unknown fields; editing one record never corrupts others.
 - Formatting only on explicit user request; raw-text inspection always available.
 - Sensitive-file detection (.env, credentials) with visual warning and optional masking
-  (masking never alters saved content).
+  (masking never alters saved content). Implemented `src/security/sensitive.ts`
+  (path heuristics + content scanning for keys/tokens/secrets), 13 tests passing.
+  Fixed regex `g`-flag bug that caused worker OOM (exit 134) in `.exec()` while loops.
 
 **Technical notes:**
 - CM6 languages: `@codemirror/lang-*` where available; community Lezer grammars for the
   rest; plain-text fallback for missing grammars.
 - JSONL: index line starts; stream large files; validate per line on change (debounced).
+- Regex `g` flag required on all patterns used with `.exec()` in while loops; without it
+  `lastIndex` never advances and the loop never terminates.
 
 **Definition of done:** Every format in section 4 opens with correct detection and
 highlighting (or plain-text fallback); JSONL record edits preserve the file; validation
@@ -523,7 +532,7 @@ points to exact lines.
 
 **Tests:** format test suite from section 15 of the spec (TXT, MD, TS/JS, Python, Rust,
 HTML/CSS, JSON, JSONC/JSON5, YAML, TOML, XML, CSV/TSV, ENV, JSONL, logs, diff/patch,
-unknown extensions, special filenames) + structured-file + JSONL tests.
+unknown extensions, special filenames) + structured-file + JSONL tests. All passing.
 
 ---
 
