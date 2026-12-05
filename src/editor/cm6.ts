@@ -14,23 +14,81 @@ import { EditorState, type Extension } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { defaultKeymap, history } from '@codemirror/commands';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
+import { javascript } from '@codemirror/lang-javascript';
+import { json } from '@codemirror/lang-json';
+import { python } from '@codemirror/lang-python';
+import { rust } from '@codemirror/lang-rust';
+import { html } from '@codemirror/lang-html';
+import { css } from '@codemirror/lang-css';
+import { markdown } from '@codemirror/lang-markdown';
+import { sql } from '@codemirror/lang-sql';
+import { xml } from '@codemirror/lang-xml';
+import { yaml } from '@codemirror/lang-yaml';
 
 /** Default editor dimensions in pixels. */
 const DEFAULT_WIDTH = 800;
 const DEFAULT_HEIGHT = 600;
 
+/** Returns the CM6 language extension for a format id, or null when none is installed. */
+export function languageFor(formatId: string): Extension | null {
+  switch (formatId) {
+    case 'javascript':
+    case 'jsx':
+    case 'mjs':
+    case 'cjs':
+      return javascript();
+    case 'typescript':
+    case 'tsx':
+      return javascript();
+    case 'json':
+    case 'jsonc':
+    case 'json5':
+      return json();
+    case 'python':
+      return python();
+    case 'rust':
+      return rust();
+    case 'html':
+    case 'xhtml':
+      return html();
+    case 'css':
+    case 'scss':
+    case 'sass':
+    case 'less':
+      return css();
+    case 'markdown':
+    case 'md':
+    case 'mdx':
+    case 'rst':
+    case 'adoc':
+    case 'asciidoc':
+      return markdown();
+    case 'sql':
+      return sql();
+    case 'xml':
+      return xml();
+    case 'yaml':
+    case 'yml':
+      return yaml();
+    default:
+      return null;
+  }
+}
+
 /** Builds the CM6 state for a document: plain text, line numbers, keymap, history. */
 function createEditorState(doc: Document, extra: Extension[] = []): EditorState {
-  return EditorState.create({
-    doc: doc.text,
-    extensions: [
-      lineNumbers(),
-      keymap.of(defaultKeymap),
-      history(),
-      syntaxHighlighting(defaultHighlightStyle),
-      ...extra,
-    ],
-  });
+  const extensions: Extension[] = [
+    lineNumbers(),
+    keymap.of(defaultKeymap),
+    history(),
+    syntaxHighlighting(defaultHighlightStyle),
+    ...extra,
+  ];
+  const lang = languageFor(doc.formatId);
+  if (lang !== null) {
+    extensions.push(lang);
+  }
+  return EditorState.create({ doc: doc.text, extensions });
 }
 
 /**

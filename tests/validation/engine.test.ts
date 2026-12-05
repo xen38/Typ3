@@ -128,3 +128,136 @@ describe('ValidationEngineImpl', () => {
     expect(unversioned[0]!.version).toBe(0);
   });
 });
+
+describe('YAML validation', () => {
+  it('returns no diagnostics for valid YAML', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate(
+      'doc-1',
+      'key: value\nlist:\n  - a\n  - b',
+      'yaml'
+    );
+    expect(diagnostics).toEqual([]);
+  });
+
+  it('reports tab indentation as an error', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', 'key: value\n\tbad', 'yaml');
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]!.ruleId).toBe('yaml.indent');
+    expect(diagnostics[0]!.severity).toBe('error');
+    expect(diagnostics[0]!.startLine).toBe(1);
+  });
+
+  it('reports unbalanced quotes', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', "key: 'unclosed", 'yaml');
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]!.ruleId).toBe('yaml.quote');
+    expect(diagnostics[0]!.severity).toBe('error');
+  });
+});
+
+describe('TOML validation', () => {
+  it('returns no diagnostics for valid TOML', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate(
+      'doc-1',
+      '[section]\nkey = "value"\nnumber = 42',
+      'toml'
+    );
+    expect(diagnostics).toEqual([]);
+  });
+
+  it('reports an invalid TOML line', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', '[section]\nthis is not valid', 'toml');
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]!.ruleId).toBe('toml.syntax');
+    expect(diagnostics[0]!.severity).toBe('error');
+    expect(diagnostics[0]!.startLine).toBe(1);
+  });
+});
+
+describe('XML validation', () => {
+  it('returns no diagnostics for well-formed XML', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', '<root><child/></root>', 'xml');
+    expect(diagnostics).toEqual([]);
+  });
+
+  it('reports tag mismatches', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', '<root></child>', 'xml');
+    expect(diagnostics.length).toBeGreaterThan(0);
+    expect(diagnostics.some((d) => d.ruleId === 'xml.tag')).toBeTruthy();
+  });
+});
+
+describe('CSV/TSV validation', () => {
+  it('returns no diagnostics for consistent CSV columns', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', 'a,b,c\n1,2,3\n4,5,6', 'csv');
+    expect(diagnostics).toEqual([]);
+  });
+
+  it('reports inconsistent CSV column count', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', 'a,b,c\n1,2\n4,5,6', 'csv');
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]!.ruleId).toBe('csv.columns');
+    expect(diagnostics[0]!.startLine).toBe(1);
+  });
+
+  it('uses tab as the TSV delimiter', () => {
+    const engine = new ValidationEngineImpl();
+    expect(engine.validate('doc-1', 'a\tb\tc\n1\t2\t3', 'tsv')).toEqual([]);
+    const diagnostics = engine.validate('doc-1', 'a\tb\tc\n1\t2', 'tsv');
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]!.ruleId).toBe('csv.columns');
+    expect(diagnostics[0]!.startLine).toBe(1);
+  });
+});
+
+describe('ENV validation', () => {
+  it('returns no diagnostics for valid ENV', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', 'FOO=bar\n# comment\nBAZ=qux', 'env');
+    expect(diagnostics).toEqual([]);
+  });
+
+  it('reports an invalid ENV line', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', 'FOO=bar\nthis is not env', 'env');
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]!.ruleId).toBe('env.syntax');
+    expect(diagnostics[0]!.severity).toBe('error');
+    expect(diagnostics[0]!.startLine).toBe(1);
+  });
+});
+
+describe('DIFF/PATCH validation', () => {
+  it('returns no diagnostics for a valid unified diff', () => {
+    const engine = new ValidationEngineImpl();
+    const text = [
+      '--- a/file',
+      '+++ b/file',
+      '@@ -1,3 +1,3 @@',
+      ' line',
+      '-line',
+      '+line',
+      '',
+    ].join('\n');
+    expect(engine.validate('doc-1', text, 'diff')).toEqual([]);
+    expect(engine.validate('doc-1', text, 'patch')).toEqual([]);
+  });
+
+  it('reports invalid diff lines as warnings', () => {
+    const engine = new ValidationEngineImpl();
+    const diagnostics = engine.validate('doc-1', '--- a/file\nrandom line', 'diff');
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]!.ruleId).toBe('diff.syntax');
+    expect(diagnostics[0]!.severity).toBe('warning');
+    expect(diagnostics[0]!.startLine).toBe(1);
+  });
+});
