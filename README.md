@@ -78,7 +78,7 @@ PDF, DOCX, and other binary containers
 
 ---
 
-#3# For Humans
+### For Humans
 
 ### Opening & editing files
 - Open any readable text file Typ3 detects the format, encoding, and line endings automatically.
