@@ -1,3 +1,5 @@
+<div align="center">
+
 # *Typ3*
 
 </div>
@@ -18,7 +20,7 @@
   
  *. . . Typ3 every file . . .*
 
-</div>
+<div align="left">
 
 ---
 
