@@ -183,13 +183,13 @@ const validation = await agent.execute({
 
 Typ3 is separated into seven independent but interoperable layers:
 
-- ### Layer 1: Editor UI (React + CM6) tabs, splits, themes, sidebar
-- ### Layer 2: Editor Core document state, edits, versioning
-- ### Layer 3: Format Registry format identification & capabilities
-- ### Layer 4: Format Handlers language/format-specific behavior
-- ### Layer 5: Validation Engine syntax checking, diagnostics
-- ### Layer 6: File I/O Layer read/write, encoding, atomic save
-- ### Layer 7: Agent Interface 10 typed operations for AI agents
+-  Layer 1: Editor UI (React + CM6) tabs, splits, themes, sidebar
+-  Layer 2: Editor Core document state, edits, versioning
+-  Layer 3: Format Registry format identification & capabilities
+-  Layer 4: Format Handlers language/format-specific behavior
+-  Layer 5: Validation Engine syntax checking, diagnostics
+-  Layer 6: File I/O Layer read/write, encoding, atomic save
+-  Layer 7: Agent Interface 10 typed operations for AI agents
 
 The editor remains modular new formats and capabilities can be added without changing core.
 
