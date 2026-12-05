@@ -1,6 +1,6 @@
 <div align="center">
   
-### Typ3
+# Typ3
 
 </div>
 
@@ -20,14 +20,14 @@
 
 ---
 
-## Supported File Formats
+### Supported File Formats
 
-## A. Plain Text & Documentation
+### A. Plain Text & Documentation
 
 .txt  .md  .mdx  .markdown  .rst  .adoc   
 .asciidoc  .text  .log .diff .patch .csv .tsv
 
-## B. Programming Languages
+### B. Programming Languages
 
 .ts  .tsx  .js  .jsx  .mjs  .cjs  .py  .pyw 
 .rs  .go  .java  .c  .h  .cpp  .cc  .hpp  .cs 
@@ -36,29 +36,29 @@
 .s  .sh  .bash  .zsh  .fish  .ps1  .psm1  .psd1 
 .bat  .cmd  .sql
 
-## C. Web & Markup
+### C. Web & Markup
 
 .html  .htm  .css  .scss  .sass  .less  .svg 
 .xml  .xhtml  .vue  .svelte  .astro  .graphql  .gql
 
-## D. Structured Data & Configuration
+### D. Structured Data & Configuration
 
 .json  .jsonc  .json5  .jsonl  .yaml  .yml 
 .toml  .ini  .cfg  .conf  .properties  .env
 
 **Special filenames:** 
-Dockerfile   Containerfile   Makefile   Justfile
-CMakeLists.txt   Gemfile   Rakefile   Procfile
-.gitignore   .gitattributes   .editorconfig
-.npmrc   .nvmrc   .prettierrc   .eslintrc   .babelrc
+**Dockerfile   Containerfile   Makefile   Justfile**
+**CMakeLists.txt   Gemfile   Rakefile   Procfile**
+**.gitignore   .gitattributes   .editorconfig**
+**.npmrc   .nvmrc   .prettierrc   .eslintrc   .babelrc**
 
 ## E. AI Agent Formats
 
-.jsonl event streams   agent conversations   message histories
-execution traces   .json structured state   memory   agent config
-session records   .yaml/.yml/.toml memory and state files
-Agent scratchpads   context files   instructions   rules
-prompt templates   skill definitions   tool-call records
+**.jsonl event streams   agent conversations   message histories**
+**execution traces   .json structured state   memory   agent config**
+**session records   .yaml/.yml/.toml memory and state files**
+**Agent scratchpads   context files   instructions   rules**
+**prompt templates   skill definitions   tool-call records**
 
 **Special agent filenames:** 
 AGENTS.md  CLAUDE.md  GEMINI.md, 
