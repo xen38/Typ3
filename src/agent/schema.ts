@@ -88,6 +88,10 @@ export interface ValidateDocumentInput {
   docId: DocId;
 }
 
+export interface ValidateDocumentResult extends OpResult {
+  diagnostics: import('../validation/diagnostic').Diagnostic[];
+}
+
 /** saveDocument: persist a document to disk. */
 export interface SaveDocumentInput {
   docId: DocId;
