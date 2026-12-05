@@ -1,6 +1,6 @@
 <div align="center">
   
-# Typ3
+# *Typ3*
 
 </div>
 
@@ -16,6 +16,10 @@
 [![ESLint 9](https://img.shields.io/badge/ESLint-9-4b32c3?style=for-the-badge&logo=eslint)](https://eslint.org/)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue?style=for-the-badge)](LICENSE)
 
+<div align="center">
+  
+ *. . . Typ3 every file . . .*
+
 </div>
 
 ---
@@ -24,35 +28,35 @@
 
 ### A. Plain Text & Documentation
 
-.txt  .md  .mdx  .markdown  .rst  .adoc   
-.asciidoc  .text  .log .diff .patch .csv .tsv
+- *.txt  .md  .mdx  .markdown  .rst  .adoc*
+- *.asciidoc  .text  .log .diff .patch .csv .tsv*
 
 ### B. Programming Languages
 
-.ts  .tsx  .js  .jsx  .mjs  .cjs  .py  .pyw 
-.rs  .go  .java  .c  .h  .cpp  .cc  .hpp  .cs 
-.rb  .php  .swift  .kt  .kts  .dart  .lua  .r 
-.jl  .pl  .scala  .ex  .exs  .hs  .zig  .asm 
-.s  .sh  .bash  .zsh  .fish  .ps1  .psm1  .psd1 
-.bat  .cmd  .sql
+- *.ts  .tsx  .js  .jsx  .mjs  .cjs  .py  .pyw*
+- *.rs  .go  .java  .c  .h  .cpp  .cc  .hpp  .cs*
+- *.rb  .php  .swift  .kt  .kts  .dart  .lua  .r*
+- *.jl  .pl  .scala  .ex  .exs  .hs  .zig  .asm*
+- *.s  .sh  .bash  .zsh  .fish  .ps1  .psm1  .psd1*
+- *.bat  .cmd  .sql*
 
 ### C. Web & Markup
 
-.html  .htm  .css  .scss  .sass  .less  .svg 
-.xml  .xhtml  .vue  .svelte  .astro  .graphql  .gql
+- *.html  .htm  .css  .scss  .sass  .less  .svg .xml* 
+- *.xhtml  .vue  .svelte  .astro  .graphql  .gql*
 
 ### D. Structured Data & Configuration
 
-.json  .jsonc  .json5  .jsonl  .yaml  .yml 
-.toml  .ini  .cfg  .conf  .properties  .env
+- *.json  .jsonc  .json5  .jsonl  .yaml  .yml*
+- *.toml  .ini  .cfg  .conf  .properties  .env*
 
 **Special filenames:** 
-**Dockerfile   Containerfile   Makefile   Justfile**
-**CMakeLists.txt   Gemfile   Rakefile   Procfile**
-**.gitignore   .gitattributes   .editorconfig**
-**.npmrc   .nvmrc   .prettierrc   .eslintrc   .babelrc**
+- *Dockerfile   Containerfile   Makefile   Justfile*
+- *CMakeLists.txt   Gemfile   Rakefile   Procfile*
+- *.gitignore   .gitattributes   .editorconfig*
+- *.npmrc   .nvmrc   .prettierrc   .eslintrc   .babelrc*
 
-## E. AI Agent Formats
+### E. AI Agent Formats
 
 - *.jsonl event streams   agent conversations   message histories*
 - *execution traces   .json structured state   memory   agent config*
@@ -61,36 +65,36 @@
 - *prompt templates   skill definitions   tool-call records*
 
 **Special agent filenames:** 
-AGENTS.md  CLAUDE.md  GEMINI.md, 
-.cursorrules  SKILL.md  README.md
+- *AGENTS.md  CLAUDE.md  GEMINI.md*
+- *.cursorrules  SKILL.md  README.md*
 
-## F. Non-Text / Binary Files
+### F. Non-Text / Binary Files
 
 PDF, DOCX, and other binary containers 
--> read-only / preview adapters 
--> extracted text where applicable 
--> clear read-only status 
--> never silently convert or overwrite as plain text.
+- -> read-only / preview adapters
+- -> extracted text where applicable
+- -> clear read-only status
+- -> never silently convert or overwrite as plain text.
 
 ---
 
-## For Humans
+#3# For Humans
 
-## Opening & editing files
+### Opening & editing files
 - Open any readable text file Typ3 detects the format, encoding, and line endings automatically.
 - Edit with CodeMirror 6 syntax highlighting (where a language adapter exists; plain-text fallback otherwise).
 - Save preserves the original file location, extension, format, encoding, and line endings.
 - Save As uses Typ3's own internal tab no separate OS window.
 - New file setup: filename directory format confirmation open in editor.
 
-## Interface
+### Interface
 - Tabs for multiple documents, with optional column splits (1, 2, 3, or 4 columns).
 - Sidebar with File menu (Create, Save, Save As), theme switcher, and shortcuts.
 - Status bar showing format, encoding, line ending, and dirty state.
 - Full keyboard operability every action reachable via shortcuts.
 - Theme toggle day sunset night, persisted across sessions.
 
-## File integrity
+### File integrity
 - Atomic writes temp file fsync atomic rename never truncate in place.
 - Encoding line-ending preservation UTF-8, UTF-8 BOM, UTF-16, LF, CRLF, CR.
 - External modification detection conflict warning when another process changes an open file.
@@ -98,11 +102,11 @@ PDF, DOCX, and other binary containers
 
 ---
 
-## For AI Agents
+### For AI Agents
 
 Typ3 exposes a deterministic typed agent API 10 structured operations over the same document system used by the UI.
 
-## Agent API operations
+### Agent API operations
 
 | Operation | Description |
 |---|---|
@@ -117,7 +121,7 @@ Typ3 exposes a deterministic typed agent API 10 structured operations over the s
 | saveDocument | Save changes to disk (atomic write preserves encoding/format). |
 | detectConflicts | Detect on-disk modification conflicts via mtime comparison. |
 
-## Example: opening and reading a document
+### Example: opening and reading a document
 
 ```ts
 import { AgentApiImpl } from './src/agent/agent-api';
@@ -149,7 +153,7 @@ await agent.execute({
 });
 ```
 
-## Example: editing a JSONL record
+### Example: editing a JSONL record
 
 ```ts
 await agent.execute({
@@ -163,7 +167,7 @@ await agent.execute({
 });
 ```
 
-## Example: validating a document
+### Example: validating a document
 
 ```ts
 const validation = await agent.execute({
@@ -175,23 +179,23 @@ const validation = await agent.execute({
 
 ---
 
-## Architecture
+### Architecture
 
 Typ3 is separated into seven independent but interoperable layers:
 
-# Layer 1: Editor UI (React + CM6) tabs, splits, themes, sidebar
-# Layer 2: Editor Core document state, edits, versioning
-# Layer 3: Format Registry format identification & capabilities
-# Layer 4: Format Handlers language/format-specific behavior
-# Layer 5: Validation Engine syntax checking, diagnostics
-# Layer 6: File I/O Layer read/write, encoding, atomic save
-# Layer 7: Agent Interface 10 typed operations for AI agents
+- ### Layer 1: Editor UI (React + CM6) tabs, splits, themes, sidebar
+- ### Layer 2: Editor Core document state, edits, versioning
+- ### Layer 3: Format Registry format identification & capabilities
+- ### Layer 4: Format Handlers language/format-specific behavior
+- ### Layer 5: Validation Engine syntax checking, diagnostics
+- ### Layer 6: File I/O Layer read/write, encoding, atomic save
+- ### Layer 7: Agent Interface 10 typed operations for AI agents
 
 The editor remains modular new formats and capabilities can be added without changing core.
 
 ---
 
-## Tech Stack
+### Tech Stack
 
 | Layer | Technology |
 |---|---|
@@ -205,70 +209,22 @@ The editor remains modular new formats and capabilities can be added without cha
 | Formatting | Prettier |
 | Package Manager | npm |
 
----
 
-## Project Structure
-
-Typ3/
-README.md This file
-package.json Node.js dependencies & scripts
-tsconfig.json TypeScript configuration
-vite.config.ts Vite build configuration
-index.html Entry HTML
-src Frontend source (TypeScript + React)
-main.tsx React entry point
-app.tsx Root App component (CM6 spike)
-core document.ts Document model, edits, versioning
-io contracts.ts FileIO interface (read/write/stat/watch)
-io node-fs.ts NodeFileIO adapter (polling watch)
-io atomic-write.ts Atomic write (temp fsync rename)
-io read.ts File read (BOM encoding line-ending detection)
-registry detection.ts Format detection
-validation engine.ts Validation engine
-jsonl records.ts JSONL parse/modify/detect line ending
-agent agent-api.ts AgentApiImpl (10 typed operations)
-agent schema.ts Agent API contract types
-ui AppShell.tsx Top-level UI composition
-ui theme-manager.tsx Day sunset night theme context
-ui theme.css Theme token CSS variables
-ui layout-model.ts Tab/split layout model
-ui layout.ts Split count type
-ui components Sidebar.tsx File menu, theme, shortcuts
-ui components TabBar.tsx Document tabs
-ui components EditorPane.tsx CodeMirror 6 editor pane
-ui components StatusBar.tsx Format encoding dirty indicators
-ui components WindowControls.tsx Custom minimize maximize close
-ui components NewFileTab.tsx New-file setup (name/dir/format/confirm)
-ui components SaveAsTab.tsx Internal Save As tab
-ui components ShortcutsTab.tsx Keyboard shortcuts overlay
-src-tauri Tauri v2 backend (Rust)
-Cargo.toml Rust dependencies
-Cargo.lock Locked dependency versions
-tauri.conf.json Tauri configuration (identifier com.typ3.app)
-build.rs Build script
-src main.rs Tauri entry point
-src lib.rs Library code
-capabilities default.json IPC capability permissions
-icons App icons (PNG, ICO, ICNS)
-dist Vite build output (gitignored)
-
----
-
-## Getting Started
+### Getting Started
 
 ### Prerequisites
 
-Node.js (v18+)
-Rust cargo (for Tauri backend)
-npm
+- Node.js (v18+)
+- Rust cargo (for Tauri backend)
+- npm
 
 ### Development
 
-bash
-git clone https://github.com/xen38/Typ3.git
-cd Typ3
-npm install
-npm run dev
+- bash
+- git clone https://github.com/xen38/Typ3.git
+- cd Typ3
+- npm install
+- npm run dev
 
 ### Scripts
 
@@ -282,45 +238,45 @@ npm run dev
 
 ### Release build
 
-bash
-npm run build
-cargo tauri build
+- bash
+- npm run build
+- cargo tauri build
 
 Produces:
-src-tauri/target/release/app.exe application binary
-src-tauri/target/release/bundle/msi/typ3_0.1.0_x64_en-US.msi Windows MSI installer
-src-tauri/target/release/bundle/nsis/typ3_0.1.0_x64-setup.exe Windows NSIS installer
+- src-tauri/target/release/app.exe application binary
+- src-tauri/target/release/bundle/msi/typ3_0.1.0_x64_en-US.msi Windows MSI installer
+- src-tauri/target/release/bundle/nsis/typ3_0.1.0_x64-setup.exe Windows NSIS installer
 
 ---
 
-## Release
+### Release
 
 Version 0.1.0
 
 Release artifacts:
-typ3_0.1.0_x64_en-US.msi (6.80 MiB) Windows MSI installer
-typ3_0.1.0_x64-setup.exe (4.81 MiB) Windows NSIS installer
+- typ3_0.1.0_x64_en-US.msi (6.80 MiB) Windows MSI installer
+- typ3_0.1.0_x64-setup.exe (4.81 MiB) Windows NSIS installer
 
 A release will be published on GitHub Releases after the program is tested end-to-end on target machines. Until then, build artifacts are available from the src-tauri/target/release/bundle/ directory after running cargo tauri build.
 
 ---
 
-## Contributing
+### Contributing
 
 Typ3 follows a review test commit push workflow:
 
-git checkout main git pull --ff-only
-git checkout -b feature/short-name
-Implement a small testable piece
-Run npm run lint npm run test
-git add -A git commit -m type(scope): subject
-git push origin feature/short-name open a PR
+- git checkout main git pull --ff-only
+- git checkout -b feature/short-name
+- Implement a small testable piece
+- Run npm run lint npm run test
+- git add -A git commit -m type(scope): subject
+- git push origin feature/short-name open a PR
 
 ---
 
 <div align="center">
 
-### Typ3
+# *Typ3*
 
 [![GitHub](https://img.shields.io/badge/GitHub-xen38/Typ3-2563eb?style=for-the-badge&logo=github)](https://github.com/xen38/Typ3)
 [![Issues](https://img.shields.io/badge/Issues-Open-ef4444?style=for-the-badge&logo=github)](https://github.com/xen38/Typ3/issues)
