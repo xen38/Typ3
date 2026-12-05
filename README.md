@@ -1,6 +1,6 @@
-# 🌈 Typ3
-
-> **Universal Text Editor for Humans and AI Agents** — one editor, one document system, one format registry, one consistent editing experience.
+<div align="center">
+  
+###Typ3
 
 <div align="center">
 
@@ -15,62 +15,10 @@
 
 </div>
 
----
+#Typ3 every file
 
-## 🎨 What is Typ3?
 
-Typ3 is a **desktop text editor** built for **both human users and AI agents**. It presents itself as a black-box, almost-empty window with a thin dark-grey sidebar, **vaporwave day / sunset / night themes**, custom window controls, multiple tabs, optional column splits (1–4 files, user-initiated only), and full keyboard operability.
-
-### 🎯 Core objective
-
-> **If a file contains readable text, Typ3 must be able to open it, display it, edit it, and save it in its original format.** Unknown text formats cannot be a blocker — every format is supported, with a universal plain-text fallback.
-
-### 👥 Dual audience
-
-One document system serves **humans** (visual editing) and **AI agents** (typed, structured operations over the same documents). No duplication of file-handling or editor infrastructure.
-
----
-
-## 🌅 Theme System
-
-Typ3 ships with **three cohesive themes** — day, sunset, and night — sharing one design language. Only the sun's position changes; the rest stays consistent.
-
-<table>
-  <tr>
-    <td><b>☀️ Day</b></td>
-    <td><b>🌇 Sunset</b></td>
-    <td><b>🌙 Night</b></td>
-  </tr>
-  <tr>
-    <td>
-      <code>#ffffff</code> background<br>
-      <code>#f5f5f5</code> surface<br>
-      <code>#eaeaea</code> sidebar<br>
-      <code>#2563eb</code> accent<br>
-      <code>#111111</code> text
-    </td>
-    <td>
-      <code>#2d1b33</code> background<br>
-      <code>#3a2440</code> surface<br>
-      <code>#241028</code> sidebar<br>
-      <code>#ff7eb3</code> accent<br>
-      <code>#f8e7f0</code> text
-    </td>
-    <td>
-      <code>#0f172a</code> background<br>
-      <code>#1e293b</code> surface<br>
-      <code>#0b1120</code> sidebar<br>
-      <code>#38bdf8</code> accent<br>
-      <code>#f1f5f9</code> text
-    </td>
-  </tr>
-</table>
-
-Themes persist in `localStorage` and are applied via CSS custom properties on the document root.
-
----
-
-## 📦 Supported File Formats
+## Supported File Formats
 
 Typ3 supports **all readable text files** through a format registry based on extensions, filenames, MIME types, file signatures, and content detection.
 
@@ -108,7 +56,7 @@ PDF, DOCX, and other binary containers → read-only / preview adapters → extr
 
 ---
 
-## 👨‍💻 For Humans
+## For Humans
 
 ### Opening & editing files
 - **Open** any readable text file — Typ3 detects the format, encoding, and line endings automatically.
@@ -132,7 +80,7 @@ PDF, DOCX, and other binary containers → read-only / preview adapters → extr
 
 ---
 
-## 🤖 For AI Agents
+## For AI Agents
 
 Typ3 exposes a **deterministic, typed agent API** — 10 structured operations over the same document system used by the UI.
 
@@ -210,7 +158,7 @@ const validation = await agent.execute({
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Typ3 is separated into **seven independent but interoperable layers**:
 
@@ -236,7 +184,7 @@ The editor remains modular — new formats and capabilities can be added without
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |---|---|
@@ -252,7 +200,7 @@ The editor remains modular — new formats and capabilities can be added without
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 Typ3/
@@ -261,11 +209,11 @@ Typ3/
 ├── tsconfig.json                  # TypeScript configuration
 ├── vite.config.ts                 # Vite build configuration
 ├── index.html                     # Entry HTML
-├── docs/                          # 📚 All development documentation
+├── docs/                          # All development documentation
 │   ├── Typ3 start.md              # Requirements specification (source of truth)
 │   ├── plan.md                    # Phased implementation plan (living document)
 │   └── ...                        # Additional specs & decision logs
-├── src/                           # 💻 Frontend source (TypeScript + React)
+├── src/                           # Frontend source (TypeScript + React)
 │   ├── main.tsx                   # React entry point
 │   ├── app.tsx                    # Root App component (CM6 spike)
 │   ├── core/
@@ -300,7 +248,7 @@ Typ3/
 │   │       ├── SaveAsTab.tsx      # Internal Save As tab
 │   │       └── ShortcutsTab.tsx   # Keyboard shortcuts overlay
 │   └── ...
-├── src-tauri/                     # 🦀 Tauri v2 backend (Rust)
+├── src-tauri/                     # Tauri v2 backend (Rust)
 │   ├── Cargo.toml                 # Rust dependencies
 │   ├── Cargo.lock                 # Locked dependency versions
 │   ├── tauri.conf.json            # Tauri configuration (identifier: com.typ3.app)
@@ -311,7 +259,7 @@ Typ3/
 │   ├── capabilities/
 │   │   └── default.json           # IPC capability permissions
 │   └── icons/                     # App icons (PNG, ICO, ICNS)
-├── tests/                         # 🧪 Automated tests (Vitest)
+├── tests/                         # Automated tests (Vitest)
 │   ├── agent/
 │   │   └── agent.test.ts          # 26 agent operation tests
 │   ├── io/
@@ -321,12 +269,12 @@ Typ3/
 │   └── ui/
 │       ├── new-file-tab.test.tsx
 │       └── theme.test.tsx
-└── dist/                          # 🏗️ Vite build output (gitignored)
+└── dist/                          # Vite build output (gitignored)
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -370,66 +318,19 @@ Produces:
 - `src-tauri/target/release/bundle/msi/typ3_0.1.0_x64_en-US.msi` — Windows MSI installer
 - `src-tauri/target/release/bundle/nsis/typ3_0.1.0_x64-setup.exe` — Windows NSIS installer
 
----
 
-## 🧪 Testing
-
-Typ3 has a comprehensive automated test suite:
-
-```bash
-npm run test
-```
-
-**Test results:** 202 passed, 1 skipped (read-only chmod on Windows).
-
-| Suite | File | Tests |
-|---|---|---|
-| Agent operations | `tests/agent/agent.test.ts` | 26 |
-| File integrity | `tests/io/integrity.test.ts` | 21 |
-| Performance | `tests/performance/performance.test.ts` | 4 |
-| UI components | `tests/ui/` | Multiple |
-
-**Integrity coverage:** UTF-8/no-BOM, UTF-8/BOM, UTF-16 LE/BE, CRLF/LF/CR, trailing newline, indentation, emoji/supplementary chars, zero-width chars, empty files, external modification via mtime, failed save, file collision, large files (>5MB), JSONL 10k records.
-
-**Bug fixes during testing:**
-- `src/io/atomic-write.ts` — UTF-8 BOM now written when `bom: true`
-- `src/io/read.ts` — UTF-16 BE decoded via byte-swap to UTF-16 LE
-
----
-
-## 📦 Release
+## Release
 
 **Version:** 0.1.0
-
-**Status:** Phase 8 (Release preparation and acceptance) complete. All 15 acceptance criteria verified.
 
 **Release artifacts:**
 - `typ3_0.1.0_x64_en-US.msi` (6.80 MiB) — Windows MSI installer
 - `typ3_0.1.0_x64-setup.exe` (4.81 MiB) — Windows NSIS installer
 
-> 📌 A release will be published on GitHub Releases after the program is tested end-to-end on target machines. Until then, build artifacts are available from the `src-tauri/target/release/bundle/` directory after running `cargo tauri build`.
+> *A release will be published on GitHub Releases after the program is tested end-to-end on target machines. Until then, build artifacts are available from the `src-tauri/target/release/bundle/` directory after running `cargo tauri build`.
 
----
 
-## 🗺️ Development Phases
-
-| Phase | Status | Description |
-|---|---|---|
-| Phase 0 | ✅ Done | Project foundation |
-| Phase 1 | ✅ Done | Codebase scaffold + TDD tests |
-| Phase 2 | ✅ Done | Architecture interfaces & contracts |
-| Phase 3 | ✅ Done | Editor core + detection + atomic write |
-| Phase 4 | ✅ Done | UI implementation (themes, tabs, splits) |
-| Phase 5 | ✅ Done | Format handlers + validation + JSONL records |
-| Phase 6 | ✅ Done | Agent integration (10 typed operations) |
-| Phase 7 | ✅ Done | Testing & stabilization (202 tests, 2 bug fixes) |
-| Phase 8 | ✅ Done | Release preparation & acceptance |
-
-See `docs/plan.md` for the full living implementation plan.
-
----
-
-## 🤝 Contributing
+## Contributing
 
 Typ3 follows a **review → test → commit → push** workflow:
 
@@ -439,21 +340,12 @@ Typ3 follows a **review → test → commit → push** workflow:
 4. Run `npm run lint && npm run test`
 5. `git add -A && git commit -m "type(scope): subject"`
 6. `git push origin feature/<short-name>` and open a PR
-7. Update `docs/plan.md` after every session
-
-All documentation lives under `docs/`. Never store spec, plan, decision log, or status notes outside `docs/`.
-
----
-
-## 📄 License
-
-ISC License — see [LICENSE](LICENSE) for details.
 
 ---
 
 <div align="center">
 
-**Typ3** — one editor, one document system, one format registry, one consistent editing experience for humans and AI agents.
+**Typ3**
 
 [![GitHub](https://img.shields.io/badge/GitHub-xen38/Typ3-2563eb?style=for-the-badge&logo=github)](https://github.com/xen38/Typ3)
 [![Issues](https://img.shields.io/badge/Issues-Open-ef4444?style=for-the-badge&logo=github)](https://github.com/xen38/Typ3/issues)
