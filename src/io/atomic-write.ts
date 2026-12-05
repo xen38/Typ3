@@ -44,6 +44,9 @@ function encodeContent(
 
   // Default: UTF-8
   let text = content;
+  if (opts.bom) {
+    text = '\ufeff' + text;
+  }
   if (opts.lineEndings === 'CRLF') {
     text = text.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n');
   } else if (opts.lineEndings === 'LF') {
