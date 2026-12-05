@@ -2,7 +2,7 @@
 
 **Project:** Typ3 — Universal Text Editor
 **Source of truth:** `docs/Typ3 start.md` (requirements specification)
-**Status:** Phase 0 — done | Phase 1 — done | Phase 2 — next
+**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — in progress
 **Repository:** https://github.com/xen38/Typ3 (branch: `main`)
 
 This document is the complete, phased technical guide for building and implementing Typ3.

@@ -23,6 +23,7 @@ const tsTypeChecked = {
     ...react.configs.recommended.rules,
     ...prettierConfig.rules,
     'react/react-in-jsx-scope': 'off',
+    'no-unused-vars': ['error', { args: 'none' }],
     '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     '@typescript-eslint/consistent-type-imports': 'warn',
   },
