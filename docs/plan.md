@@ -2,7 +2,7 @@
 
 **Project:** Typ3 — Universal Text Editor
 **Source of truth:** `docs/Typ3 start.md` (requirements specification)
-**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — done (merged to main via PR #2) | Phase 3 — in progress
+**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — done (merged to main via PR #2) | Phase 3 — in progress (format detection + atomic write done @ ab864d1)
 **Repository:** https://github.com/xen38/Typ3 (branch: `main`)
 
 This document is the complete, phased technical guide for building and implementing Typ3.
@@ -418,6 +418,13 @@ encoding and line-ending preservation.
   beyond safe limits; never truncate on save.
 - Unsaved-change indicators; confirmation before discarding; conflict detection on
   external modification.
+
+**Progress (this session):** Format Registry detection (`src/registry/detection.ts`:
+`detectFormat`, `detectFormatWithConfidence`) and atomic File I/O write
+(`src/io/atomic-write.ts`: temp + sync + rename, UTF-8/UTF-16 BOM, LF/CRLF) implemented.
+9 TDD tests green (`tests/registry/detection.test.ts` 6, `tests/io/atomic-write.test.ts` 3).
+`tsc --noEmit` 0 errors; ESLint 0 errors; `vitest run` 9/9 passing.
+Commit `ab864d1` on `feature/phase-3-editor-core`.
 
 **Technical notes:**
 - Atomic writes happen in the same directory as the target so `rename()` is atomic.
