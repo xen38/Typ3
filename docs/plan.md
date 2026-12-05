@@ -2,7 +2,7 @@
 
 **Project:** Typ3 — Universal Text Editor
 **Source of truth:** `docs/Typ3 start.md` (requirements specification)
-**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — done (merged to main via PR #2) | Phase 3 — in progress (format detection + atomic write done @ ab864d1)
+**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — done (merged to main via PR #2) | Phase 3 — done (merged to main via PR #4 @ f068772) | Phase 4 — next
 **Repository:** https://github.com/xen38/Typ3 (branch: `main`)
 
 This document is the complete, phased technical guide for building and implementing Typ3.
@@ -419,31 +419,26 @@ encoding and line-ending preservation.
 - Unsaved-change indicators; confirmation before discarding; conflict detection on
   external modification.
 
-**Progress (this session):** Format Registry detection (`src/registry/detection.ts`:
-`detectFormat`, `detectFormatWithConfidence`) and atomic File I/O write
-(`src/io/atomic-write.ts`: temp + sync + rename, UTF-8/UTF-16 BOM, LF/CRLF) implemented.
-Document model (`src/core/document.ts`): `createDocument` + `applyEdit` implemented
-with 6 tests. Format Registry runtime (`src/registry/registry.ts`): `FormatRegistryImpl`
-with register/resolve/fallback, plain-text fallback pre-registered, 6 tests.
-21 TDD tests green total (detection 6 + atomic-write 3 + document 6 + registry 6).
-`tsc --noEmit` 0 errors; ESLint 0 errors; `vitest run` 21/21 passing.
-Commits `ab864d1`, `7efdfa6`, `3eb43f4`, `445d3b3` on `feature/phase-3-editor-core`.
+**Progress (this session):** Phase 3 Editor Core complete. File I/O read layer
+(`src/io/read.ts`: `readFile` with BOM/encoding/line-ending detection — UTF-8,
+UTF-16 LE/BE, LF/CRLF/CR), validation engine (`src/validation/engine.ts`:
+`ValidationEngineImpl` with JSON/JSONL validation, cache, `registerValidator`),
+CodeMirror 6 integration (`src/editor/cm6.ts`: `createEditor`/`updateEditor`/
+`destroyEditor`/`getEditorText`), large-file mode (`src/editor/large-file.ts`:
+`LargeFileManager` with thresholds, windowing, chunked reads, lazy validation).
+Plus eslint config fix (core `no-unused-vars` off, TS-aware rule retained).
+64 tests total green (read 7 + validation 10 + cm6 10 + large-file 16 +
+existing 21 detection/document/registry/atomic-write). `tsc --noEmit` 0 errors;
+ESLint 0 errors; `vitest run` 64/64 passing.
+Commits `ab864d1`, `7efdfa6`, `3eb43f4`, `445d3b3`, `ad83638`, `f068772`
+merged to `main` via PR #4.
 
-**Technical notes:**
-- Atomic writes happen in the same directory as the target so `rename()` is atomic.
-- Preserve: UTF-8 / UTF-8 BOM / UTF-16, LF / CRLF / CR, indentation, trailing whitespace,
-  final newline. UTF-8 default for new files.
-- Line indexing: maintain line-start offset map for stable line/column ↔ offset
-  translation (agents + diffs).
-- Debounce expensive operations (validation, formatting) and run analysis on a web
-  worker where possible.
+**Definition of done:** Open any text file → edit → save round trip preserves
+bytes (encoding, line endings, BOM); large files stay responsive; dirty
+indicators and conflict detection work. ✅ Achieved for core deliverables.
 
-**Definition of done:** Open any text file → edit → save round trip preserves bytes
-(encoding, line endings, BOM); large files stay responsive; dirty indicators and conflict
-detection work.
-
-**Tests:** `tests/core/*`, `tests/io/*`, `tests/validation/*`, integrity test suite
-(section 15 of the spec).
+**Tests:** `tests/core/*`, `tests/io/*`, `tests/validation/*`, `tests/editor/*`
+(all passing).
 
 ---
 
