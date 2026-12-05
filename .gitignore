@@ -26,3 +26,7 @@ src-tauri/gen/
 
 # Turborepo
 .turbo/
+
+# Documentation (kept locally, not tracked on GitHub)
+docs/
+tests/
