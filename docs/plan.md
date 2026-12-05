@@ -423,9 +423,11 @@ encoding and line-ending preservation.
 `detectFormat`, `detectFormatWithConfidence`) and atomic File I/O write
 (`src/io/atomic-write.ts`: temp + sync + rename, UTF-8/UTF-16 BOM, LF/CRLF) implemented.
 Document model (`src/core/document.ts`): `createDocument` + `applyEdit` implemented
-with 6 tests. 15 TDD tests green total (detection 6 + atomic-write 3 + document 6).
-`tsc --noEmit` 0 errors; ESLint 0 errors; `vitest run` 15/15 passing.
-Commits `ab864d1`, `7efdfa6` on `feature/phase-3-editor-core`.
+with 6 tests. Format Registry runtime (`src/registry/registry.ts`): `FormatRegistryImpl`
+with register/resolve/fallback, plain-text fallback pre-registered, 6 tests.
+21 TDD tests green total (detection 6 + atomic-write 3 + document 6 + registry 6).
+`tsc --noEmit` 0 errors; ESLint 0 errors; `vitest run` 21/21 passing.
+Commits `ab864d1`, `7efdfa6`, `3eb43f4`, `445d3b3` on `feature/phase-3-editor-core`.
 
 **Technical notes:**
 - Atomic writes happen in the same directory as the target so `rename()` is atomic.
