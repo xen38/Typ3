@@ -2,7 +2,7 @@
 
 **Project:** Typ3 — Universal Text Editor
 **Source of truth:** `docs/Typ3 start.md` (requirements specification)
-**Status:** Phase 0 — done | Phase 1 — done | Phase 2 — next
+**Status:** Phase 0 — done | Phase 1 — done (merged to main via PR #1) | Phase 2 — done | Phase 3 — next
 **Repository:** https://github.com/xen38/Typ3 (branch: `main`)
 
 This document is the complete, phased technical guide for building and implementing Typ3.
@@ -659,3 +659,4 @@ pushed to `https://github.com/xen38/Typ3`.
 - 2026-12-05 | Plan created from docs/Typ3 start.md | commit c75a46e
 - 2026-12-05 | Phase 1 started: project scaffold (package.json, tsconfig, vite, vitest, eslint, prettier), Tauri v2 scaffold, CM6 spike editor, failing TDD tests (registry detection + atomic write), format inventory under docs/format-inventory.md | commit ae8185a
 - 2026-12-05 | Phase 1 done: TypeScript strict passes, ESLint passes (0 errors), vitest 9 TDD tests fail as expected (red state — modules to be implemented in Phase 3), Q1 = standalone Tauri app, Q3 = Playwright | commit 7525cb1
+- 2026-12-05 | Phase 2 done: core interfaces + contracts in src/ (Document/Selection/EncodingInfo, FileFormatHandler/FormatRegistry, Diagnostic/ValidationEngine, FileIO contracts, AgentAPI schema, tab/split layout, day/sunset/night theme tokens); all stubs throw NotImplementedError; tsc passes, eslint 0 errors | commit 103a339
