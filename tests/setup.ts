@@ -1,1 +1,1 @@
-// Vitest setup file (jsdom environment). Intentionally empty.
+import '@testing-library/jest-dom';
