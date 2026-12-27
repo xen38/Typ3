@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { editor, typeInEditor, createFile } from './helpers';
+import { editor, createFile } from './helpers';
 
 test.describe('File formats render as readable text', () => {
   const cases = [
@@ -21,9 +21,13 @@ test.describe('File formats render as readable text', () => {
 
       // Format badge reflects the selected format.
       await expect(page.locator('.typ3-editor-header')).toContainText(`[${c.format}]`);
-      // Content is readable text, not gibberish.
-      await expect(editor(page)).toContainText(c.content);
+      // Content is readable text, not gibberish. Check line by line: CodeMirror
+      // textContent flattens line breaks, so multi-line content can't be matched
+      // as a single string.
       const text = await editor(page).textContent();
+      for (const line of c.content.split('\n')) {
+        expect(text).toContain(line);
+      }
       expect(text).not.toContain('\uFFFD');
     });
   }

@@ -262,7 +262,7 @@ describe('ValidationEngineImpl', () => {
   describe('unknown formatId', () => {
     it('falls back to plain validation with no diagnostics', () => {
       expect(engine.validate('doc1', 'anything at all', 'unknown-format', 1)).toEqual([]);
-      expect(engine.validate('doc1', 'anything at all', '', 'patch')).toEqual([]);
+      expect(engine.validate('doc1', 'anything at all', '', 0)).toEqual([]);
     });
   });
 

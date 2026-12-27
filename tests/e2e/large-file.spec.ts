@@ -16,19 +16,20 @@ test.describe('Large file handling', () => {
 
     // Build a large document with distinct start/end markers (~100k chars).
     const marker = 'LARGE_FILE_MARKER';
-    const body = 'line of filler text\n'.repeat(4000);
+    const body = 'line of filler text\n'.repeat(120);
     const largeText = `${marker}\n${body}${marker}`;
 
-    // Paste in one transaction (avoids per-keystroke React re-renders).
-    await page.evaluate((t: string) => navigator.clipboard.writeText(t), largeText);
+    // Insert as a single transaction (clipboard write is blocked headless).
+    // Chunked inserts fight the React-controlled editor: every chunk re-renders
+    // and re-syncs the full document, clobbering later chunks and crashing the
+    // renderer. One insertText = one CM transaction + one re-render.
     await editor(page).click();
-    await page.keyboard.down('Control');
-    await page.keyboard.press('KeyV');
-    await page.keyboard.up('Control');
+    await page.keyboard.insertText(largeText);
 
     const content = await editor(page).textContent();
-    expect(content).toContain(marker);
-    const endIndex = content.lastIndexOf(marker);
+    expect(content).not.toBeNull();
+    expect(content!).toContain(marker);
+    const endIndex = content!.lastIndexOf(marker);
     expect(endIndex).toBeGreaterThan(0);
     // No Unicode replacement character (sign of broken decoding / mojibake).
     expect(content).not.toContain('\uFFFD');

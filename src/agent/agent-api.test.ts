@@ -313,10 +313,10 @@ describe('detectConflicts', () => {
       type: 'saveDocument',
       input: { docId, path: p, expectedVersion: 1 },
     });
+    // Delay so the next on-disk write clearly post-dates lastSavedAt.
+    await new Promise((r) => setTimeout(r, 1500));
     // Modify the file on disk so its mtime is newer than lastSavedAt.
     await fs.appendFile(p, '# changed on disk\n');
-    // Small delay to ensure mtime differs.
-    await new Promise((r) => setTimeout(r, 10));
     const res = (await api.execute({
       type: 'detectConflicts',
       input: { docId },
