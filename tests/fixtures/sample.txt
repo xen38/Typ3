@@ -1,8 +1,0 @@
-Typ3 - a text editor for every file.
-
-This is a plain text fixture. It contains no markup, no structure, just
-readable human text across a few lines.
-
-Line one.
-Line two.
-Line three.
