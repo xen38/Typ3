@@ -6,8 +6,15 @@
  * shortcuts. Themeable via ThemeProvider.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
+import { listen as listenEvent } from '@tauri-apps/api/event';
+import { undo as cmUndo, redo as cmRedo } from '@codemirror/commands';
 import { createDocument, type Document } from '../core/document';
+import { keyboardManager } from '../keyboard/manager';
+import { keyboardListener } from '../keyboard/listener';
+import { DEFAULT_SHORTCUTS } from '../keyboard/default-shortcuts';
+import { editorViewRegistry } from '../keyboard/editor-registry';
 import { useTheme } from './theme-manager';
 import { LayoutModelImpl } from './layout-model';
 import type { SplitCount } from './layout';
@@ -86,6 +93,109 @@ export default function AppShell() {
   const handleUnsplit = () => {
     layout.unsplit();
   };
+
+  // ── Keyboard shortcuts ──────────────────────────────────────
+  // Handlers are kept in a ref so the one-time registration below always
+  // calls the latest closure without re-registering on every render.
+  const handlerRef = useRef({
+    openFile: () => {},
+    saveFile: () => {},
+    newFile: () => {},
+    find: () => {},
+    commandPalette: () => {},
+    undo: () => {},
+    redo: () => {},
+  });
+
+  const handleOpenFile = () => setNewFileOpen(true);
+
+  const handleSaveFile = async () => {
+    if (!activeDoc) return;
+    if (activeDoc.path) {
+      try {
+        await invoke('write_file', { path: activeDoc.path, text: activeDoc.text });
+        handleDocChange(activeDoc.id, {
+          ...activeDoc,
+          dirty: false,
+          lastSavedAt: Date.now(),
+        });
+      } catch (err) {
+        console.error('save failed:', err);
+      }
+    } else {
+      setSaveAsOpen(true);
+    }
+  };
+
+  const handleFind = () => {
+    // Find UI is wired through the agent interface; the shortcut is registered
+    // so agents and users can trigger it consistently.
+  };
+
+  const handleCommandPalette = () => {
+    // Command palette UI is wired through the agent interface.
+  };
+
+  const handleUndo = () => {
+    const view = editorViewRegistry.get(activeDocId ?? '');
+    if (view) {
+      cmUndo({ state: view.state, dispatch: view.dispatch });
+    }
+  };
+
+  const handleRedo = () => {
+    const view = editorViewRegistry.get(activeDocId ?? '');
+    if (view) {
+      cmRedo({ state: view.state, dispatch: view.dispatch });
+    }
+  };
+
+  handlerRef.current = {
+    openFile: handleOpenFile,
+    saveFile: handleSaveFile,
+    newFile: handleNewFile,
+    find: handleFind,
+    commandPalette: handleCommandPalette,
+    undo: handleUndo,
+    redo: handleRedo,
+  };
+
+  // Register the default shortcuts once and attach the global keydown listener.
+  useEffect(() => {
+    const unsub = keyboardListener.attach();
+
+    // Listen for shortcut execution requests from Tauri IPC (external agents).
+    let shortcutUnlisten: (() => void) | null = null;
+    void listenEvent<{ shortcut_id: string }>('typ3-execute-shortcut', (event) => {
+      keyboardManager.execute(event.payload.shortcut_id);
+    }).then((unlisten) => {
+      shortcutUnlisten = unlisten;
+    });
+
+    const registrations = DEFAULT_SHORTCUTS.map((d) => ({
+      ...d,
+      handler: () => {
+        switch (d.id) {
+          case 'file.open': return handlerRef.current.openFile();
+          case 'file.save': return handlerRef.current.saveFile();
+          case 'file.new': return handlerRef.current.newFile();
+          case 'find': return handlerRef.current.find();
+          case 'command.palette': return handlerRef.current.commandPalette();
+          case 'undo': return handlerRef.current.undo();
+          case 'redo':
+          case 'redo.shift': return handlerRef.current.redo();
+          default:
+            return;
+        }
+      },
+    }));
+    registrations.forEach((r) => keyboardManager.register(r));
+    return () => {
+      registrations.forEach((r) => keyboardManager.unregister(r.id));
+      unsub();
+      shortcutUnlisten?.();
+    };
+  }, []);
 
   const gridClass = GRID_CLASS[layout.splitCount] ?? 'one-col';
 

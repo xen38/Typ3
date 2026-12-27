@@ -394,6 +394,16 @@ fn metadata_modified_ms(m: &std::fs::Metadata) -> Option<u64> {
         .map(|d| d.as_millis() as u64)
 }
 
+/// Execute a registered keyboard shortcut by id. Emits a `typ3-execute-shortcut`
+/// event that the frontend listens for and routes to the global KeyboardManager,
+/// allowing external agents (via Tauri IPC) to trigger app shortcuts.
+#[tauri::command]
+pub async fn execute_shortcut(app: AppHandle, shortcut_id: String) -> Result<(), String> {
+  app.emit("typ3-execute-shortcut", serde_json::json!({ "shortcut_id": shortcut_id }))
+    .map_err(|e| format!("Failed to emit shortcut event: {}", e))?;
+  Ok(())
+}
+
 #[tauri::command]
 pub async fn watch_stop(watch_id: String, state: State<'_, WatchState>) -> Result<(), String> {
     if let Some(handle) = state.watchers.lock().unwrap().remove(&watch_id) {
