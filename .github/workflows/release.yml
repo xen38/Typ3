@@ -138,7 +138,11 @@ jobs:
 
       - name: Run headless E2E smoke test
         run: |
-          APP="./bin/typ3"
+          APP=$(ls ./bin/*.AppImage 2>/dev/null | head -1)
+          if [ -z "$APP" ]; then
+            echo "::error::No AppImage found in ./bin/"
+            exit 1
+          fi
           chmod +x "$APP"
           FIXTURE="$PWD/tests/fixtures/sample.md"
 
