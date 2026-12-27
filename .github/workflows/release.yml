@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    branches: [main, linux-support]
+  pull_request:
+    branches: [main, linux-support]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      # --- ubuntu-specific: system dependencies for headless Tauri/E2E ---
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb \
+            libgtk-3-dev \
+            libwebkit2gtk-4.0-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            xdotool \
+            wget
+
+      # --- Build the Tauri app ---
+      - name: Build frontend (vite)
+        run: npm run build
+
+      - name: Build Rust binary (release)
+        run: cargo build --release
+        working-directory: ./src-tauri
+
+      # --- E2E smoke test (Linux only, headless via Xvfb) ---
+      - name: Run headless E2E smoke test
+        if: runner.os == 'Linux'
+        run: |
+          APP="./src-tauri/target/release/typ3"
+          FIXTURE="$PWD/tests/fixtures/sample.md"
+
+          # Launch the app under Xvfb (virtual display), in the background.
+          xvfb-run -a "$APP" "$FIXTURE" &
+          APP_PID=$!
+
+          # Give the app time to start and open its window.
+          sleep 8
+
+          # Verify the app process is still running (it launched successfully).
+          if kill -0 "$APP_PID" 2>/dev/null; then
+            echo "::notice::App process is running (PID $APP_PID)"
+          else
+            echo "::error::App process exited shortly after launch"
+            exit 1
+          fi
+
+          # Verify a window appeared on the virtual display.
+          if xdotool search --onlyvisible --name "typ3" 2>/dev/null | grep -q .; then
+            echo "::notice::typ3 window is visible"
+          else
+            echo "::warning::No visible typ3 window found (may still be headless)"
+          fi
+
+          # Stop the app.
+          kill "$APP_PID" 2>/dev/null || true
+          wait "$APP_PID" 2>/dev/null || true
+
+      # --- Upload E2E artifacts (Linux) ---
+      - name: Upload E2E artifacts
+        if: runner.os == 'Linux' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: typ3-e2e-artifacts-${{ matrix.os }}
+          path: |
+            src-tauri/target/release/typ3
+            tests/fixtures/
+          retention-days: 7
