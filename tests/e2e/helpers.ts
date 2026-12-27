@@ -1,14 +1,23 @@
-import { expect, Page, Locator } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type { Page, Locator } from '@playwright/test';
 
 /** The CodeMirror editable content area inside the active editor pane. */
 export function editor(page: Page): Locator {
   return page.locator('.typ3-editor-body .cm-content');
 }
 
-/** Click the editor and type text into it. */
+/** Click the editor and insert text into it, line by line (newlines become Enter). */
 export async function typeInEditor(page: Page, text: string): Promise<void> {
   await editor(page).click();
-  await page.keyboard.type(text);
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    if (i > 0) {
+      await page.keyboard.press('Enter');
+      // React re-renders on line split and can steal focus; refocus the editor.
+      await editor(page).click();
+    }
+    await page.keyboard.insertText(lines[i]!);
+  }
 }
 
 /** Create a new file via the Sidebar "New file" dialog and optionally type content. */

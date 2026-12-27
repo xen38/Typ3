@@ -96,11 +96,11 @@ describe('insertJsonlRecord', () => {
   });
 
   it('throws RangeError for a negative index', () => {
-    expect(() => insertJsonlRecord('{}', -1)).toThrow(RangeError);
+    expect(() => insertJsonlRecord('{}', -1, {})).toThrow(RangeError);
   });
 
   it('throws RangeError for an index past the end', () => {
-    expect(() => insertJsonlRecord('{}', 2)).toThrow(RangeError);
+    expect(() => insertJsonlRecord('{}', 2, {})).toThrow(RangeError);
   });
 });
 
@@ -112,11 +112,11 @@ describe('modifyJsonlRecord', () => {
   });
 
   it('throws RangeError for a negative index', () => {
-    expect(() => modifyJsonlRecord('{}', -1)).toThrow(RangeError);
+    expect(() => modifyJsonlRecord('{}', -1, {})).toThrow(RangeError);
   });
 
   it('throws RangeError for an index past the end', () => {
-    expect(() => modifyJsonlRecord('{}', 1)).toThrow(RangeError);
+    expect(() => modifyJsonlRecord('{}', 1, {})).toThrow(RangeError);
   });
 });
 

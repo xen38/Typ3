@@ -45,8 +45,9 @@ export function NewFileTab({ open, onClose, onDone }: NewFileTabProps) {
       <div className="typ3-setup-header">New file</div>
       <div className="typ3-setup-body">
         <div className="typ3-field">
-          <label>Name</label>
+          <label htmlFor="new-file-name">Name</label>
           <input
+            id="new-file-name"
             autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -54,16 +55,17 @@ export function NewFileTab({ open, onClose, onDone }: NewFileTabProps) {
           />
         </div>
         <div className="typ3-field">
-          <label>Directory</label>
+          <label htmlFor="new-file-directory">Directory</label>
           <input
+            id="new-file-directory"
             value={directory}
             onChange={(e) => setDirectory(e.target.value)}
             placeholder="e.g. /home/user/projects"
           />
         </div>
         <div className="typ3-field">
-          <label>Format</label>
-          <select value={format} onChange={(e) => setFormat(e.target.value)}>
+          <label htmlFor="new-file-format">Format</label>
+          <select id="new-file-format" value={format} onChange={(e) => setFormat(e.target.value)}>
             {FORMATS.map((f) => (
               <option key={f.value} value={f.value}>
                 {f.label}

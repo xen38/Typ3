@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createDocument, type Document } from '../core/document';
-import { ThemeProvider, useTheme } from './theme-manager';
+import { useTheme } from './theme-manager';
 import { LayoutModelImpl } from './layout-model';
 import type { SplitCount } from './layout';
 import { Sidebar } from './components/Sidebar';
@@ -64,9 +64,10 @@ export default function AppShell() {
   const handleNewFile = () => setNewFileOpen(true);
   const handleNewFileDone = (values: { name: string; directory: string; format: string }) => {
     setNewFileOpen(false);
-    const doc = createDocument('', null);
+    const path = `${values.directory.replace(/\/+$/, '')}/${values.name}`.replace(/\/+/g, '/');
+    const doc = createDocument('', path);
     doc.formatId = values.format;
-    layout.openTab(doc.id);
+    layout.openTab(doc.id, values.name);
     setDocs((prev) => ({ ...prev, [doc.id]: doc }));
   };
 
@@ -89,8 +90,7 @@ export default function AppShell() {
   const gridClass = GRID_CLASS[layout.splitCount] ?? 'one-col';
 
   return (
-    <ThemeProvider>
-      <div className="typ3-shell" style={{ height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column' }}>
+    <div className="typ3-shell" style={{ height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column' }}>
         <header className="typ3-titlebar">
           <span className="typ3-app-name">Typ3</span>
           <WindowControls />
@@ -114,9 +114,9 @@ export default function AppShell() {
             />
             <div className={`typ3-editor-grid ${gridClass}`} style={{ flex: 1, overflow: 'hidden' }}>
               {layout.columns.map((column) => {
-                const tabId = column.activeTabId;
-                const doc = tabId ? docs[tabId] : null;
-                if (!tabId || !doc) {
+                const activeTab = column.tabs.find((t) => t.id === column.activeTabId);
+                const doc = activeTab ? docs[activeTab.docId] : null;
+                if (!activeTab || !doc) {
                   return (
                     <div key={column.id} className="typ3-editor-pane" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--typ3-text-muted)' }}>
                       No document
@@ -125,9 +125,9 @@ export default function AppShell() {
                 }
                 return (
                   <EditorPane
-                    key={tabId}
+                    key={activeTab.id}
                     doc={doc}
-                    onChange={(next) => handleDocChange(tabId, next)}
+                    onChange={(next) => handleDocChange(activeTab.docId, next)}
                   />
                 );
               })}
@@ -146,6 +146,5 @@ export default function AppShell() {
         <SaveAsTab open={saveAsOpen} onClose={() => setSaveAsOpen(false)} onDone={handleSaveAsDone} currentFormat={activeDoc?.formatId ?? 'plain-text'} />
         <ShortcutsTab open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       </div>
-    </ThemeProvider>
-  );
-}
+    );
+  }

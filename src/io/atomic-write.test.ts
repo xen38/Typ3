@@ -36,7 +36,7 @@ describe('atomicWrite', () => {
     await atomicWrite(target, content);
 
     // writeFile was called with a temp path in the same directory
-    const writeCallPath = writeFileSpy.mock.calls[0][0] as string;
+    const writeCallPath = writeFileSpy.mock.calls[0]![0] as string;
     expect(writeCallPath).toContain(path.dirname(target));
     expect(path.basename(writeCallPath)).toMatch(/^\.typ3-tmp-/);
 

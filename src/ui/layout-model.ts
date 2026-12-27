@@ -67,12 +67,12 @@ export class LayoutModelImpl implements LayoutModel, LayoutActions {
     }
   }
 
-  openTab(docId: string): void {
-    const title = docId.split(/[/\\]/).pop() ?? docId;
+  openTab(docId: string, title?: string): void {
+    const resolvedTitle = title ?? docId.split(/[/\\]/).pop() ?? docId;
     const tab: Tab = {
       id: `tab-${generateId()}`,
       docId,
-      title,
+      title: resolvedTitle,
       dirty: false,
       active: false,
     };

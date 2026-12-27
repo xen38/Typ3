@@ -28,7 +28,7 @@ export interface LayoutModel {
 }
 
 export interface LayoutActions {
-  openTab(docId: string): void;
+  openTab(docId: string, title?: string): void;
   closeTab(tabId: string): void;
   activateTab(tabId: string): void;
   split(count: SplitCount): void; // user-initiated only

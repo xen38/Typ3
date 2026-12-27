@@ -48,8 +48,9 @@ export function SaveAsTab({ open, onClose, onDone, currentFormat }: SaveAsTabPro
       <div className="typ3-setup-header">Save As</div>
       <div className="typ3-setup-body">
         <div className="typ3-field">
-          <label>Destination folder</label>
+          <label htmlFor="save-as-folder">Destination folder</label>
           <input
+            id="save-as-folder"
             autoFocus
             value={folder}
             onChange={(e) => setFolder(e.target.value)}
@@ -57,12 +58,17 @@ export function SaveAsTab({ open, onClose, onDone, currentFormat }: SaveAsTabPro
           />
         </div>
         <div className="typ3-field">
-          <label>Filename</label>
-          <input value={filename} onChange={(e) => setFilename(e.target.value)} placeholder="e.g. notes.md" />
+          <label htmlFor="save-as-filename">Filename</label>
+          <input
+            id="save-as-filename"
+            value={filename}
+            onChange={(e) => setFilename(e.target.value)}
+            placeholder="e.g. notes.md"
+          />
         </div>
         <div className="typ3-field">
-          <label>Output format</label>
-          <select value={format} onChange={(e) => setFormat(e.target.value)}>
+          <label htmlFor="save-as-format">Output format</label>
+          <select id="save-as-format" value={format} onChange={(e) => setFormat(e.target.value)}>
             {OUTPUT_FORMATS.map((f) => (
               <option key={f.value} value={f.value}>
                 {f.label}
