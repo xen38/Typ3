@@ -1,0 +1,9 @@
+app:
+  name: typ3
+  version: 0.1.0
+theme: dark
+font_size: 14
+plugins:
+  - markdown
+  - json
+  - yaml
