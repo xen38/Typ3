@@ -12,6 +12,7 @@ pub fn run() {
       commands::stat_file,
       commands::watch_start,
       commands::watch_stop,
+      commands::execute_shortcut,
     ])
     .setup(|app| {
       if cfg!(debug_assertions) {

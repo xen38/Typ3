@@ -4,9 +4,11 @@
  * Controlled by a core Document. External document changes are pushed into
  * CM6 via updateEditor; user edits are reported through onChange so the
  * parent can apply them with applyEdit and produce a new document.
+ * Undo/redo are exposed imperatively for keyboard shortcuts.
  */
 
 import { useEffect, useRef } from 'react';
+import { undo as cmUndo, redo as cmRedo } from '@codemirror/commands';
 import {
   createEditor,
   destroyEditor,
@@ -14,6 +16,7 @@ import {
   updateEditor,
 } from '../../editor/cm6';
 import { applyEdit, type Document, type Edit } from '../../core/document';
+import { editorViewRegistry } from '../../keyboard/editor-registry';
 
 export interface EditorPaneProps {
   doc: Document;
@@ -37,13 +40,15 @@ export function EditorPane({ doc, onChange }: EditorPaneProps) {
         onChange(applyEdit(doc, edit));
       },
     );
+    editorViewRegistry.register(doc.id, viewRef.current);
     return () => {
+      editorViewRegistry.unregister(doc.id);
       if (viewRef.current) {
         destroyEditor(viewRef.current);
         viewRef.current = null;
       }
     };
-  }, []);
+  }, [doc.id]);
 
   // Push external document changes into the view.
   useEffect(() => {
@@ -51,6 +56,22 @@ export function EditorPane({ doc, onChange }: EditorPaneProps) {
       updateEditor(viewRef.current, doc);
     }
   }, [doc]);
+
+  /** Imperative undo of the active editor view (wired to Ctrl/Cmd + Z). */
+  const performUndo = () => {
+    const view = editorViewRegistry.get(doc.id);
+    if (view) {
+      cmUndo({ state: view.state, dispatch: view.dispatch });
+    }
+  };
+
+  /** Imperative redo of the active editor view (wired to Ctrl/Cmd + Y / Shift+Z). */
+  const performRedo = () => {
+    const view = editorViewRegistry.get(doc.id);
+    if (view) {
+      cmRedo({ state: view.state, dispatch: view.dispatch });
+    }
+  };
 
   return (
     <div className="typ3-editor-pane">
@@ -66,6 +87,38 @@ export function EditorPane({ doc, onChange }: EditorPaneProps) {
             ● unsaved
           </span>
         )}
+        <button
+          onClick={performUndo}
+          title="Undo"
+          aria-label="Undo"
+          style={{
+            marginLeft: 12,
+            background: 'none',
+            border: 'none',
+            color: 'inherit',
+            cursor: 'pointer',
+            fontSize: 14,
+            padding: 2,
+          }}
+        >
+          ↩
+        </button>
+        <button
+          onClick={performRedo}
+          title="Redo"
+          aria-label="Redo"
+          style={{
+            marginLeft: 6,
+            background: 'none',
+            border: 'none',
+            color: 'inherit',
+            cursor: 'pointer',
+            fontSize: 14,
+            padding: 2,
+          }}
+        >
+          ↪
+        </button>
       </div>
       <div className="typ3-editor-body typ3-cm" ref={containerRef} />
     </div>

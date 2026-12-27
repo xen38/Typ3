@@ -4,6 +4,7 @@
  * Shows open documents, theme switcher, split controls, and shortcuts.
  */
 
+import { useCallback, useRef } from 'react';
 import type { ThemeName } from '../theme';
 
 export interface SidebarProps {
@@ -25,11 +26,52 @@ export function Sidebar({
   onThemeChange,
   currentTheme,
 }: SidebarProps) {
+  const navRef = useRef<HTMLDivElement>(null);
+
+  const handleNavKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      const buttons = navRef.current?.querySelectorAll<HTMLButtonElement>('button');
+      if (!buttons || buttons.length === 0) return;
+      const active = buttons[document.activeElement === navRef.current ? -1 : 0] ?? buttons[0];
+      const index = Array.from(buttons).indexOf(document.activeElement as HTMLButtonElement);
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        const next = buttons[Math.min(index + 1, buttons.length - 1)];
+        next?.focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const prev = buttons[Math.max(index - 1, 0)];
+        prev?.focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        buttons[0]?.focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        buttons[buttons.length - 1]?.focus();
+      }
+    },
+    []
+  );
+
   return (
     <aside className="typ3-sidebar typ3-sidebar-border">
       <div className="typ3-sidebar-header">Typ3</div>
 
-      <nav style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
+      <nav
+        ref={navRef}
+        tabIndex={-1}
+        aria-label="Navigation"
+        onKeyDown={handleNavKeyDown}
+        style={{
+          padding: '12px 16px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+          flex: 1,
+          outline: 'none',
+        }}
+      >
         <button
           className="typ3-button primary"
           onClick={onNewFile}
