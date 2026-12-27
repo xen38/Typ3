@@ -1,8 +1,0 @@
-[app]
-name = "typ3"
-version = "0.1.0"
-
-[editor]
-theme = "dark"
-font_size = 14
-wrap = true
