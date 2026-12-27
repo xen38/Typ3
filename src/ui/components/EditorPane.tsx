@@ -56,7 +56,7 @@ export function EditorPane({ doc, onChange }: EditorPaneProps) {
     <div className="typ3-editor-pane">
       <div className="typ3-editor-header">
         <span title={doc.path ?? 'scratch'}>
-          {doc.path ? doc.path.split('/').pop() ?? doc.path : 'scratch'}
+          {doc.path ? doc.path.split(/[/\\]/).pop() ?? doc.path : 'scratch'}
         </span>
         <span style={{ fontSize: '11px', color: 'var(--typ3-text-muted)', marginLeft: 8 }}>
           [{doc.formatId}]

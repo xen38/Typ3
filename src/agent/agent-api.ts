@@ -35,8 +35,21 @@ import {
   type Edit,
 } from '../core/document';
 import type { FileIO } from '../io/contracts';
-import { defaultFileIO } from '../io/node-fs';
+import { defaultFileIO as nodeFileIO } from '../io/node-fs';
+import { TauriFileIO } from '../io/tauri-fs';
 import { ValidationEngineImpl } from '../validation/engine';
+
+/** Detect whether the app is running inside Tauri (production desktop). */
+function isTauri(): boolean {
+  try {
+    return typeof window !== 'undefined' && !!(window as unknown as { __TAURI__?: unknown }).__TAURI__;
+  } catch {
+    return false;
+  }
+}
+
+/** Default FileIO: Tauri adapter in production, Node adapter for dev/test. */
+const defaultFileIO: FileIO = isTauri() ? new TauriFileIO() : nodeFileIO;
 import { parseJsonlRecords, detectLineEnding, modifyJsonlRecord } from '../jsonl/records';
 
 const now = () => Date.now();

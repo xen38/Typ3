@@ -1,0 +1,10 @@
+{
+  "name": "Typ3",
+  "version": 1,
+  "settings": {
+    "theme": "dark",
+    "fontSize": 14,
+    "wrap": true
+  },
+  "tags": ["editor", "text", "format"]
+}

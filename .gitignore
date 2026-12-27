@@ -29,4 +29,6 @@ src-tauri/gen/
 
 # Documentation (kept locally, not tracked on GitHub)
 docs/
-tests/
+
+# Test output artifacts (not source)
+test-results/
