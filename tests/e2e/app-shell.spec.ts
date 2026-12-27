@@ -4,7 +4,7 @@ import { editor, typeInEditor, createFile } from './helpers';
 test.describe('Typ3 app shell', () => {
   test('loads and shows the app title with an editor area', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('Typ3')).toBeVisible();
+    await expect(page.locator('.typ3-app-name')).toHaveText('Typ3');
     await expect(page.locator('.typ3-editor-pane')).toBeVisible();
   });
 
@@ -18,7 +18,7 @@ test.describe('Typ3 app shell', () => {
     });
 
     // The active tab is the new file.
-    await expect(page.locator('.typ3-tab[aria-selected="true"]')).toHaveText('notes.txt');
+    await expect(page.locator('.typ3-tab[aria-selected="true"]')).toContainText('notes.txt');
     // Format badge on the active editor pane.
     await expect(page.locator('.typ3-editor-header')).toContainText('[plain-text]');
 

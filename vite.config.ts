@@ -12,6 +12,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './tests/setup.ts',
+    // tests/e2e are Playwright specs (@playwright/test), not vitest tests.
+    exclude: ['tests/e2e/**'],
   },
   resolve: {
     alias: {
