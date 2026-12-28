@@ -24,7 +24,7 @@ export function ShortcutsTab({ open, onClose }: ShortcutsTabProps) {
     <div className="typ3-shortcuts" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
       <div className="typ3-shortcuts-header">
         <span>Keyboard shortcuts</span>
-        <button className="typ3-icon-button" aria-label="Close" onClick={onClose}>
+        <button className="typ3-icon-button" aria-label="Close shortcuts dialog" onClick={onClose}>
           ×
         </button>
       </div>

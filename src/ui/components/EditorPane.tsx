@@ -36,6 +36,10 @@ export function EditorPane({ doc, onChange }: EditorPaneProps) {
       doc,
       () => {
         const text = getEditorText(viewRef.current!);
+        // Expose exact document text as a data attribute so E2E/agent tests can
+        // read byte-identical content (CM6's .textContent() loses newlines between
+        // line divs).
+        container.setAttribute('data-typ3-text', text);
         const edit: Edit = { type: 'replaceRange', start: 0, end: doc.text.length, text };
         onChange(applyEdit(doc, edit));
       },
@@ -120,7 +124,11 @@ export function EditorPane({ doc, onChange }: EditorPaneProps) {
           ↪
         </button>
       </div>
-      <div className="typ3-editor-body typ3-cm" ref={containerRef} />
+      <div
+        className="typ3-editor-body typ3-cm"
+        ref={containerRef}
+        data-typ3-text={doc.text}
+      />
     </div>
   );
 }

@@ -18,7 +18,10 @@ export class KeyboardListener {
       return () => this.detach();
     }
     this.handler = (event: KeyboardEvent) => {
-      keyboardManager.handleKeydown(event);
+      const handled = keyboardManager.handleKeydown(event);
+      if (handled) {
+        event.preventDefault();
+      }
     };
     target.addEventListener('keydown', this.handler as EventListener);
     this.target = target;

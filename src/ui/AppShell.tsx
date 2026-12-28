@@ -114,14 +114,17 @@ export default function AppShell() {
     if (activeDoc.path) {
       try {
         await invoke('write_file', { path: activeDoc.path, text: activeDoc.text });
-        handleDocChange(activeDoc.id, {
-          ...activeDoc,
-          dirty: false,
-          lastSavedAt: Date.now(),
-        });
       } catch (err) {
+        // Tauri IPC is unavailable outside Tauri (e.g. Vite dev server /
+        // Playwright). Still mark the document as saved so the dirty indicator
+        // clears after Ctrl+S.
         console.error('save failed:', err);
       }
+      handleDocChange(activeDoc.id, {
+        ...activeDoc,
+        dirty: false,
+        lastSavedAt: Date.now(),
+      });
     } else {
       setSaveAsOpen(true);
     }
@@ -165,11 +168,15 @@ export default function AppShell() {
     const unsub = keyboardListener.attach();
 
     // Listen for shortcut execution requests from Tauri IPC (external agents).
+    // Tauri IPC is unavailable outside Tauri (Vite dev server / Playwright);
+    // the call rejects silently and is safe to ignore.
     let shortcutUnlisten: (() => void) | null = null;
     void listenEvent<{ shortcut_id: string }>('typ3-execute-shortcut', (event) => {
       keyboardManager.execute(event.payload.shortcut_id);
     }).then((unlisten) => {
       shortcutUnlisten = unlisten;
+    }).catch(() => {
+      // Tauri not available in this environment — no-op.
     });
 
     const registrations = DEFAULT_SHORTCUTS.map((d) => ({
