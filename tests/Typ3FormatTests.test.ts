@@ -511,8 +511,8 @@ describe('Category F — Non-Text / Binary', () => {
       expect(pdfBytes.toString('utf8')).toContain('extracted PDF text content');
     });
 
-    it('falls back to plain-text detection (unknown binary extension)', () => {
-      expect(detectFormat('document.pdf')).toBe('plain-text');
+    it('is detected as its own format (pdf)', () => {
+      expect(detectFormat('document.pdf')).toBe('pdf');
     });
   });
 
@@ -533,8 +533,8 @@ describe('Category F — Non-Text / Binary', () => {
       expect(printable / text.length).toBeLessThan(0.95);
     });
 
-    it('falls back to plain-text detection (unknown binary extension)', () => {
-      expect(detectFormat('document.docx')).toBe('plain-text');
+    it('is detected as its own format (docx)', () => {
+      expect(detectFormat('document.docx')).toBe('docx');
     });
   });
 

@@ -11,6 +11,7 @@
  */
 
 import { promises as fs } from 'fs';
+import path from 'path';
 import type { FileIO, ReadResult, WriteOptions, WriteResult, StatResult, WatchEvent } from './contracts';
 import type { Stats } from 'fs';
 import { readFile } from './read';
@@ -34,16 +35,34 @@ export class NodeFileIO implements FileIO {
     return readFile(path);
   }
 
+  async readBuffer(path: string): Promise<Buffer> {
+    return fs.readFile(path);
+  }
+
   async write(opts: WriteOptions): Promise<WriteResult> {
     const encoding = opts.encoding;
-    await atomicWrite(opts.path, opts.text, {
-      encoding:
-        encoding?.charset === 'UTF-16LE' || encoding?.charset === 'UTF-16BE'
-          ? (encoding.charset === 'UTF-16LE' ? 'utf16le' : 'utf16be')
-          : undefined,
-      bom: encoding?.hasBOM,
-      lineEndings: encoding?.lineEnding === 'CRLF' ? 'CRLF' : 'LF',
-    });
+    if (opts.bytes) {
+      const dir = path.dirname(opts.path);
+      const base = path.basename(opts.path);
+      const tempPath = path.join(dir, `.typ3-tmp-${Date.now().toString(36)}-${base}`);
+      await fs.writeFile(tempPath, opts.bytes);
+      const handle = await fs.open(tempPath, 'r');
+      try {
+        await handle.sync().catch(() => {});
+      } finally {
+        await handle.close();
+      }
+      await fs.rename(tempPath, opts.path);
+    } else {
+      await atomicWrite(opts.path, opts.text ?? '', {
+        encoding:
+          encoding?.charset === 'UTF-16LE' || encoding?.charset === 'UTF-16BE'
+            ? (encoding.charset === 'UTF-16LE' ? 'utf16le' : 'utf16be')
+            : undefined,
+        bom: encoding?.hasBOM,
+        lineEndings: encoding?.lineEnding === 'CRLF' ? 'CRLF' : 'LF',
+      });
+    }
     const stat = await fs.stat(opts.path);
     return { version: 1, mtimeMs: stat.mtimeMs };
   }

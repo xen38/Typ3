@@ -30,6 +30,8 @@ pub struct WriteOptions {
     pub path: String,
     pub text: String,
     #[serde(default)]
+    pub bytes: Option<String>,
+    #[serde(default)]
     pub encoding: Option<WriteEncoding>,
 }
 
@@ -193,14 +195,24 @@ pub async fn read_file(path: String) -> Result<ReadResult, String> {
 }
 
 #[tauri::command]
+pub async fn read_buffer(path: String) -> Result<Vec<u8>, String> {
+    let path = PathBuf::from(path);
+    std::fs::read(&path)
+        .map_err(|e| format!("Failed to read file {}: {}", path.display(), e))
+}
+
+#[tauri::command]
 pub async fn write_file(opts: WriteOptions) -> Result<WriteResult, String> {
     let target = PathBuf::from(&opts.path);
     let temp = temp_path_in_dir(&target).ok_or_else(|| {
         format!("Cannot determine temp path for {}", opts.path)
     })?;
 
-    // Encode content.
-    let bytes = encode_content(&opts.text, &opts.encoding);
+    // Encode content: raw bytes (base64) take precedence for binary save-back.
+    let bytes = match &opts.bytes {
+        Some(b64) => base64_decode(b64),
+        None => encode_content(&opts.text, &opts.encoding),
+    };
 
     // Write to temp file.
     std::fs::write(&temp, &bytes)
@@ -284,6 +296,12 @@ fn encode_content(text: &str, encoding: &Option<WriteEncoding>) -> Vec<u8> {
     }
 
     parts.concat()
+}
+
+fn base64_decode(input: &str) -> Vec<u8> {
+    base64::engine::general_purpose::STANDARD
+        .decode(input)
+        .unwrap_or_default()
 }
 
 #[tauri::command]

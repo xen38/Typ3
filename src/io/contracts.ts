@@ -22,7 +22,10 @@ export interface ReadResult {
 export interface WriteOptions {
   /** Target absolute path. */
   path: string;
-  text: string;
+  /** Text content to write (mutually exclusive with `bytes`). */
+  text?: string;
+  /** Raw binary bytes to write (mutually exclusive with `text`). */
+  bytes?: Buffer;
   /** Preserve existing encoding/line endings unless explicitly overridden. */
   encoding?: {
     charset?: string;
@@ -53,6 +56,8 @@ export interface WatchEvent {
 /** Frontend I/O adapter contract (wraps Tauri `invoke`). */
 export interface FileIO {
   read(path: string): Promise<ReadResult>;
+  /** Read raw bytes from `path` (for binary formats such as PDF/DOCX). */
+  readBuffer(path: string): Promise<Buffer>;
   write(opts: WriteOptions): Promise<WriteResult>;
   stat(path: string): Promise<StatResult>;
   watch(path: string, onEvent: (ev: WatchEvent) => void): () => void;
@@ -62,6 +67,9 @@ export interface FileIO {
 export class StubFileIO implements FileIO {
   async read(): Promise<ReadResult> {
     throw new NotImplementedError("FileIO.read");
+  }
+  async readBuffer(): Promise<Buffer> {
+    throw new NotImplementedError("FileIO.readBuffer");
   }
   async write(): Promise<WriteResult> {
     throw new NotImplementedError("FileIO.write");

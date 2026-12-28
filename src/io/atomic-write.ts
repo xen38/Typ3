@@ -26,9 +26,14 @@ function tempNameInDir(dir: string, base: string): string {
 }
 
 function encodeContent(
-  content: string,
+  content: string | Buffer,
   opts: AtomicWriteOptions
 ): Buffer {
+  // If already a Buffer, use it directly (binary regen output).
+  if (Buffer.isBuffer(content)) {
+    return content;
+  }
+
   if (opts.encoding === 'utf16le' || opts.encoding === 'utf16be') {
     const le = opts.encoding === 'utf16le';
     const parts: Buffer[] = [];
@@ -70,7 +75,7 @@ function swap16(buf: Buffer): Buffer {
  */
 export async function atomicWrite(
   target: string,
-  content: string,
+  content: string | Buffer,
   opts: AtomicWriteOptions = {}
 ): Promise<void> {
   const dir = path.dirname(target);

@@ -38,6 +38,11 @@ import type { FileIO } from '../io/contracts';
 import { defaultFileIO as nodeFileIO } from '../io/node-fs';
 import { TauriFileIO } from '../io/tauri-fs';
 import { ValidationEngineImpl } from '../validation/engine';
+import { FormatRegistry } from '../registry/registry';
+import { registerAllHandlers } from '../registry/handlers';
+import { FormatRegistry } from '../registry/registry';
+import { registerAllHandlers } from '../registry/handlers';
+import type { FileFormatHandler } from '../registry/format-handler';
 
 /** Detect whether the app is running inside Tauri (production desktop). */
 function isTauri(): boolean {
@@ -161,9 +166,11 @@ export class AgentApiImpl implements AgentAPI {
   private docs = new Map<DocId, Document>();
   private io: FileIO;
   private validation = new ValidationEngineImpl();
+  private registry = new FormatRegistry();
 
   constructor(io?: FileIO) {
     this.io = io ?? defaultFileIO;
+    registerAllHandlers(this.registry);
   }
 
   /** Number of open documents (for testing/observability). */
@@ -206,6 +213,45 @@ export class AgentApiImpl implements AgentAPI {
   /* ── openDocument ──────────────────────────────────────────────── */
 
   private async openDocument(input: OpenDocumentInput): Promise<OpResult> {
+    // Detect the format handler for this file.
+    const hint = {
+      extension: input.path.slice(input.path.lastIndexOf('.')).toLowerCase(),
+      basename: input.path.split(/[/\\]/).pop() ?? '',
+      name: input.path.split(/[/\\]/).pop() ?? '',
+      mime: null,
+      firstBytes: null,
+    };
+    const handler = this.registry.resolve(hint);
+
+    // For lossy binary formats (pdf/docx), read raw bytes and extract text.
+    if (handler && typeof (handler as { extract?: unknown }).extract === 'function') {
+      let buffer: Buffer;
+      try {
+        buffer = await this.io.readBuffer(input.path);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return failResult('unknown', 0, `openDocument: ${message}`);
+      }
+      let extracted: string;
+      try {
+        extracted = await (handler as { extract: (buffer: Buffer) => Promise<string> }).extract(buffer);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return failResult('unknown', 0, `openDocument: extract failed: ${message}`);
+      }
+      const doc = createDocument(extracted, input.path);
+      this.docs.set(doc.id, doc);
+
+      return {
+        ...okResult(doc.id, doc.version),
+        ok: true,
+        formatId: handler.id,
+        encoding: { charset: 'UTF-8', hasBOM: false, lineEnding: 'LF' },
+        text: extracted,
+      } as OpenDocumentResult;
+    }
+
+    // Default text read path.
     let readResult;
     try {
       readResult = await this.io.read(input.path);
@@ -380,26 +426,41 @@ export class AgentApiImpl implements AgentAPI {
       return failResult(input.docId, doc.version, 'saveDocument: no target path');
     }
 
+    // Detect handler for lossy binary save-back (pdf/docx → regenerate bytes).
+    const hint = {
+      extension: targetPath.slice(targetPath.lastIndexOf('.')).toLowerCase(),
+      basename: targetPath.split(/[/\\]/).pop() ?? '',
+      name: targetPath.split(/[/\\]/).pop() ?? '',
+      mime: null,
+      firstBytes: null,
+    };
+    const handler = this.registry.resolve(hint);
+
     try {
-      await this.io.write({
-        path: targetPath,
-        text: doc.text,
-        encoding: doc.encoding,
-      });
-
-      const next: Document = {
-        ...doc,
-        path: targetPath,
-        dirty: false,
-        lastSavedAt: now(),
-      };
-      this.docs.set(doc.id, next);
-
-      return okResult(doc.id, doc.version);
+      if (handler && typeof (handler as { regenerate?: unknown }).regenerate === 'function') {
+        const bytes = await (handler as { regenerate: (text: string) => Promise<Buffer> }).regenerate(doc.text);
+        await this.io.write({ path: targetPath, bytes });
+      } else {
+        await this.io.write({
+          path: targetPath,
+          text: doc.text,
+          encoding: doc.encoding,
+        });
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       return failResult(input.docId, doc.version, `saveDocument: ${message}`);
     }
+
+    const next: Document = {
+      ...doc,
+      path: targetPath,
+      dirty: false,
+      lastSavedAt: now(),
+    };
+    this.docs.set(doc.id, next);
+
+    return okResult(doc.id, doc.version);
   }
 
   /* ── detectConflicts ───────────────────────────────────────────── */

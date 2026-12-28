@@ -77,6 +77,8 @@ const EXTENSIONS: Record<string, string> = {
   '.bat': 'shell',
   '.cmd': 'shell',
   '.jsonl': 'jsonl',
+  '.pdf': 'pdf',
+  '.docx': 'docx',
 };
 
 function matchExtension(lower: string): string | null {
