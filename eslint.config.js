@@ -43,6 +43,7 @@ module.exports = [
         navigator: 'readonly',
         Buffer: 'readonly',
         process: 'readonly',
+        console: 'readonly',
       },
     },
   },

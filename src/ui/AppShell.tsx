@@ -6,7 +6,7 @@
  * shortcuts. Themeable via ThemeProvider.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen as listenEvent } from '@tauri-apps/api/event';
 import { undo as cmUndo, redo as cmRedo } from '@codemirror/commands';
@@ -197,6 +197,13 @@ export default function AppShell() {
       },
     }));
     registrations.forEach((r) => keyboardManager.register(r));
+    // Test hook: expose keyboardManager for E2E tests that need to trigger
+    // shortcuts without Chromium's browser-level accelerator interception.
+    if ((import.meta as { env?: { DEV?: boolean; VITEST?: boolean } }).env?.DEV || (import.meta as { env?: { DEV?: boolean; VITEST?: boolean } }).env?.VITEST) {
+      (window as unknown as { __typ3?: { keyboardManager: typeof keyboardManager } }).__typ3 = {
+        keyboardManager,
+      };
+    }
     return () => {
       registrations.forEach((r) => keyboardManager.unregister(r.id));
       unsub();

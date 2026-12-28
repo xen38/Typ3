@@ -1,8 +1,8 @@
-import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { AgentInterface } from '@/agent/agent-interface';
 import type { AgentAPI, AgentOperation, DocId, OpResult, OpenDocumentResult } from '@/agent/schema';
 import type { Document } from '@/core/document';
-import type { FileIO, ReadResult, WriteResult } from '@/io/contracts';
+import type { FileIO, ReadResult, StatResult, WriteResult } from '@/io/contracts';
 import { DEFAULT_SHORTCUTS } from '@/keyboard/default-shortcuts';
 import { keyboardManager } from '@/keyboard/manager';
 
@@ -92,7 +92,7 @@ class MockFileIO implements FileIO {
     return { version: 1, mtimeMs: 2 };
   }
 
-  async stat(): Promise<import('@/io/contracts').StatResult> {
+  async stat(): Promise<StatResult> {
     return { exists: true, size: 0, mtimeMs: 0, isReadOnly: false };
   }
 

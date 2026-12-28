@@ -1,6 +1,5 @@
-import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { TcpAgentServer, COMMAND_HANDLERS } from '@/agent/tcp-server';
-import { AgentInterface } from '@/agent/agent-interface';
 
 vi.mock('net', () => ({}));
 
@@ -23,7 +22,6 @@ class MockAgent {
 describe('COMMAND_HANDLERS', () => {
   it('routes every command to the agent and returns {success,data}', async () => {
     const agent = new MockAgent() as any;
-    const iface = new AgentInterface({} as any, {} as any);
     // Bypass constructor by calling handlers directly with a cast.
     const results: Record<string, boolean> = {};
     for (const [cmd, handler] of Object.entries(COMMAND_HANDLERS as Record<string, (agent: any, payload: any) => any>)) {

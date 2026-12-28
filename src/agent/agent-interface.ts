@@ -8,7 +8,7 @@
  * binary files are enforced as read-only.
  */
 
-import type { AgentAPI, AgentOperation, DocId, OpResult, OpenDocumentResult } from './schema';
+import type { AgentOperation, DocId, OpResult, OpenDocumentResult } from './schema';
 import type { Document } from '../core/document';
 import type { FileIO } from '../io/contracts';
 import { validatePath, isReadOnlyPath, basename } from './path-security';

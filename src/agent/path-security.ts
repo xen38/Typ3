@@ -82,16 +82,6 @@ export function validatePath(filePath: string, options: { allowedRoots?: string[
   return { ok: true, resolved };
 }
 
-function processCwd(): string {
-  if (typeof process !== 'undefined' && process.cwd) {
-    try {
-      return process.cwd();
-    } catch {
-      return '';
-    }
-  }
-  return '';
-}
 
 /** Binary file extensions that agents may read but not write. */
 export const BINARY_EXTENSIONS = new Set([

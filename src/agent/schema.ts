@@ -5,6 +5,8 @@
  * ranges, and expected-version preconditions. Implemented in Phase 6.
  */
 
+import type { Diagnostic } from '../validation/diagnostic';
+
 export type DocId = string;
 
 /** A range within a document, zero-based character offsets. */
@@ -89,7 +91,7 @@ export interface ValidateDocumentInput {
 }
 
 export interface ValidateDocumentResult extends OpResult {
-  diagnostics: import('../validation/diagnostic').Diagnostic[];
+  diagnostics: Diagnostic[];
 }
 
 /** saveDocument: persist a document to disk. */

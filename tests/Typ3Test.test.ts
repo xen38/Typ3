@@ -28,10 +28,8 @@ import {
 
 // Agent API
 import { AgentApiImpl } from '@/agent/agent-api';
-import { NodeFileIO } from '@/io/node-fs';
-
 // Document model
-import { createDocument, applyEdit, type Edit } from '@/core/document';
+import { createDocument, applyEdit } from '@/core/document';
 
 // Atomic write + read
 import { atomicWrite } from '@/io/atomic-write';
@@ -58,11 +56,6 @@ import { LargeFileManager, LargeFileMode } from '@/editor/large-file';
 // ============================================================================
 describe('ValidationEngineImpl', () => {
   const engine = new ValidationEngineImpl();
-
-  const errorAt = (diagnostics: Diagnostic[], line: number, col: number) =>
-    diagnostics.some(
-      (d) => d.severity === 'error' && d.startLine === line && d.startCol === col
-    );
 
   describe('validateJson', () => {
     it('returns no diagnostics for valid JSON', () => {

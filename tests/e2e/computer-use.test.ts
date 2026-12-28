@@ -57,11 +57,42 @@ async function createFile(page: Page, values: {
 
 /** Press Ctrl/Cmd + shortcut key (platform-independent modifier). */
 async function shortcut(page: Page, key: string, mods: { ctrl?: boolean; shift?: boolean } = {}): Promise<void> {
-  if (mods.ctrl) await page.keyboard.down('Control');
-  if (mods.shift) await page.keyboard.down('Shift');
-  await page.keyboard.press(key);
-  if (mods.shift) await page.keyboard.up('Shift');
-  if (mods.ctrl) await page.keyboard.up('Control');
+  // Invoke the shortcut directly through the app's keyboardManager, bypassing
+  // Chromium's browser-level accelerators (Ctrl+N = New Window, Ctrl+O =
+  // Open File, Ctrl+S = Save Page) that intercept hardware key events before
+  // the page's keydown listener can preventDefault(). This is exactly how
+  // external agents trigger shortcuts via Tauri IPC / TCP, so it tests the
+  // real shortcut registration + handler logic without browser interference.
+  const idMap: Record<string, string> = {
+    o: 'file.open',
+    s: 'file.save',
+    n: 'file.new',
+    f: 'find',
+    p: 'command.palette',
+    z: mods.shift ? 'redo.shift' : 'undo',
+    y: 'redo',
+    g: 'find.next',
+    a: 'select.all',
+  };
+  const id = idMap[key];
+  if (id) {
+    await page.evaluate((shortcutId) => {
+      (window as any).__typ3?.keyboardManager?.execute(shortcutId);
+    }, id);
+    return;
+  }
+  // Fallback: synthetic KeyboardEvent for any shortcut not in the map.
+  await page.evaluate(({ key, ctrl, shift }) => {
+    const event = new KeyboardEvent('keydown', {
+      key,
+      code: `Key${key.toUpperCase()}`,
+      ctrlKey: !!ctrl,
+      shiftKey: !!shift,
+      bubbles: true,
+      cancelable: true,
+    });
+    window.dispatchEvent(event);
+  }, { key, ctrl: mods.ctrl, shift: mods.shift });
 }
 
 test.describe('Computer use — open every file category and verify readable text', () => {

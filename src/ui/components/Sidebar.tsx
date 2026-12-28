@@ -4,6 +4,7 @@
  * Shows open documents, theme switcher, split controls, and shortcuts.
  */
 
+import type React from 'react';
 import { useCallback, useRef } from 'react';
 import type { ThemeName } from '../theme';
 
@@ -32,7 +33,6 @@ export function Sidebar({
     (event: React.KeyboardEvent) => {
       const buttons = navRef.current?.querySelectorAll<HTMLButtonElement>('button');
       if (!buttons || buttons.length === 0) return;
-      const active = buttons[document.activeElement === navRef.current ? -1 : 0] ?? buttons[0];
       const index = Array.from(buttons).indexOf(document.activeElement as HTMLButtonElement);
 
       if (event.key === 'ArrowDown') {
