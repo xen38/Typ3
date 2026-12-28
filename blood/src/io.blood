@@ -1,0 +1,18 @@
+// Typ3 atomic file I/O ported to Blood.
+// std.sys.Fs.write_atomic is the natural home for Typ3's atomic-write
+// (temp file + fsync + atomic rename) guarantee.
+
+pub fn write_atomic(path: str, body: [u8]) -> [] needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.write_atomic(path, body)?
+}
+
+pub fn read_text(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    let text = std.sys.Fs.read_text(path) ?? ""
+    text
+}
+
+pub fn stat(path: str) -> std.sys.Fs.Metadata needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.metadata(path)?
+}
+
+pub fn main() needs {} {}
