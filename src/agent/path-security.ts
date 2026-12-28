@@ -85,7 +85,7 @@ export function validatePath(filePath: string, options: { allowedRoots?: string[
 
 /** Binary file extensions that agents may read but not write. */
 export const BINARY_EXTENSIONS = new Set([
-  '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.ico', '.svg', '.webp',
+  '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.ico', '.webp',
   '.pdf', '.zip', '.tar', '.gz', '.bz2', '.7z', '.rar',
   '.exe', '.dll', '.so', '.dylib', '.bin', '.dat', '.wasm',
   '.woff', '.woff2', '.ttf', '.eot', '.otf',
