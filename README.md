@@ -10,11 +10,7 @@
 [![Typ3](https://img.shields.io/badge/Typ3-Universal%20Text%20Editor-2563eb?style=for-the-badge&logo=visualstudiocode&color=2563eb)](https://github.com/xen38/Typ3)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-2563eb?style=for-the-badge&logo=tauri)](https://tauri.app/)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178c6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![React 19](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge&logo=react)](https://react.dev/)
-[![CodeMirror 6](https://img.shields.io/badge/CodeMirror-6-764abc?style=for-the-badge)](https://codemirror.net/)
-[![Vitest](https://img.shields.io/badge/Vitest-Testing-61dafb?style=for-the-badge&logo=vitest)](https://vitest.dev/)
-[![ESLint 9](https://img.shields.io/badge/ESLint-9-4b32c3?style=for-the-badge&logo=eslint)](https://eslint.org/)
-[![License: ISC](https://img.shields.io/badge/License-ISC-blue?style=for-the-badge)](LICENSE)
+
 
 <div align="center">
   
