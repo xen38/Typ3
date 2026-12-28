@@ -90,6 +90,22 @@ PDF, DOCX, and other binary containers
 - Full keyboard operability every action reachable via shortcuts.
 - Theme toggle day sunset night, persisted across sessions.
 
+### Keyboard shortcuts
+
+Typ3 is *fully keyboard operable* every action is reachable via shortcuts. Default shortcuts:
+
+- `Ctrl+N` *New file*
+- `Ctrl+O` *Open file*
+- `Ctrl+S` *Save*
+- `Ctrl+F` *Find*
+- `Ctrl+P` *Command Palette*
+- `Ctrl+Z` *Undo*
+- `Ctrl+Y` *Redo*
+- `Ctrl+G` *Find Next*
+- `Ctrl+A` *Select All*
+
+*note:* agents can trigger any of these shortcuts programmatically too see "Agent Interaction Infrastructure" in the For AI Agents section.
+
 ### File integrity
 - Atomic writes temp file fsync atomic rename never truncate in place.
 - Encoding line-ending preservation UTF-8, UTF-8 BOM, UTF-16, LF, CRLF, CR.
@@ -172,6 +188,37 @@ const validation = await agent.execute({
 });
 // validation.diagnostics array of { severity, message, range }
 ```
+
+### Agent Interaction Infrastructure
+
+Typ3 is built to be driven by ai agents, not just people. agents can drive the app programmatically over tcp / tauri ipc, trigger keyboard shortcuts through `keyboardManager.execute()`, and run typed commands against the document system.
+
+**tcp / ipc agent interface**
+every agent action goes through a typed `execute({ type, input })` call over tcp (or tauri ipc). the interface is deterministic and scriptable, built on the same document system the ui uses.
+
+**keyboard controls**
+agents can trigger any keyboard shortcut through tauri ipc via `keyboardManager.execute()`. anything reachable by keyboard — opening files, saving, finding text, the command palette — is available to agents programmatically.
+
+**path security**
+all file paths are validated before they touch the disk. path validation blocks directory traversal and other escape attempts, so agents stay within the allowed document roots.
+
+**command execution**
+the agent api provides 10 typed operations: `openDocument`, `readRange`, `insert`, `replaceRange`, `append`, `applyPatch`, `editJsonlRecord`, `validateDocument`, `saveDocument`, `detectConflicts`. they're described in the agent api operations table above.
+
+**keyboard shortcuts for agents**
+agents can invoke any shortcut programmatically through the keyboard controls above:
+
+- `Ctrl+N` *New file*
+- `Ctrl+O` *Open file*
+- `Ctrl+S` *Save*
+- `Ctrl+F` *Find*
+- `Ctrl+P` *Command Palette*
+- `Ctrl+Z` *Undo*
+- `Ctrl+Y` *Redo*
+- `Ctrl+G` *Find Next*
+- `Ctrl+A` *Select All*
+
+*tip:* combine typed operations with shortcut triggers to drive typ3 end to end from an agent.
 
 ---
 
