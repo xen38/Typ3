@@ -10,7 +10,11 @@
 [![Typ3](https://img.shields.io/badge/Typ3-Universal%20Text%20Editor-2563eb?style=for-the-badge&logo=visualstudiocode&color=2563eb)](https://github.com/xen38/Typ3)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-2563eb?style=for-the-badge&logo=tauri)](https://tauri.app/)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178c6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-
+[![React 19](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge&logo=react)](https://react.dev/)
+[![CodeMirror 6](https://img.shields.io/badge/CodeMirror-6-764abc?style=for-the-badge)](https://codemirror.net/)
+[![Vitest](https://img.shields.io/badge/Vitest-Testing-61dafb?style=for-the-badge&logo=vitest)](https://vitest.dev/)
+[![ESLint 9](https://img.shields.io/badge/ESLint-9-4b32c3?style=for-the-badge&logo=eslint)](https://eslint.org/)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue?style=for-the-badge)](LICENSE)
 
 <div align="center">
   
@@ -91,20 +95,21 @@ PDF, DOCX, and other binary containers
 - Theme toggle day sunset night, persisted across sessions.
 
 ### Keyboard shortcuts
+Every action in Typ3 is reachable from the keyboard — no mouse required:
 
-Typ3 is *fully keyboard operable* every action is reachable via shortcuts. Default shortcuts:
+| Shortcut | Action |
+|---|---|
+| `Ctrl + N` | New file — opens the new-file dialog (name, directory, format) |
+| `Ctrl + O` | Open file — opens a file from disk |
+| `Ctrl + S` | Save — saves the current document (atomic write) |
+| `Ctrl + F` | Find — search within the active document |
+| `Ctrl + P` | Command palette — open the command palette |
+| `Ctrl + Z` | Undo — undo the last change |
+| `Ctrl + Y` | Redo — redo the last undone change |
+| `Ctrl + G` | Find next — go to the next match |
+| `Ctrl + A` | Select all — select all document content |
 
-- `Ctrl+N` *New file*
-- `Ctrl+O` *Open file*
-- `Ctrl+S` *Save*
-- `Ctrl+F` *Find*
-- `Ctrl+P` *Command Palette*
-- `Ctrl+Z` *Undo*
-- `Ctrl+Y` *Redo*
-- `Ctrl+G` *Find Next*
-- `Ctrl+A` *Select All*
-
-*note:* agents can trigger any of these shortcuts programmatically too see "Agent Interaction Infrastructure" in the For AI Agents section.
+On macOS, `Cmd` works in place of `Ctrl` for all shortcuts.
 
 ### File integrity
 - Atomic writes temp file fsync atomic rename never truncate in place.
@@ -191,34 +196,30 @@ const validation = await agent.execute({
 
 ### Agent Interaction Infrastructure
 
-Typ3 is built to be driven by ai agents, not just people. agents can drive the app programmatically over tcp / tauri ipc, trigger keyboard shortcuts through `keyboardManager.execute()`, and run typed commands against the document system.
+Typ3 is built to be driven by AI agents, not just humans. Every capability the UI exposes is also available programmatically through Typ3's agent interface:
 
-**tcp / ipc agent interface**
-every agent action goes through a typed `execute({ type, input })` call over tcp (or tauri ipc). the interface is deterministic and scriptable, built on the same document system the ui uses.
+**TCP/IPC agent interface.** Agents can connect to Typ3 over TCP or through Tauri IPC to send commands and receive results. This means an agent can open files, read and edit content, run validations, and save changes — all without touching the UI.
 
-**keyboard controls**
-agents can trigger any keyboard shortcut through tauri ipc via `keyboardManager.execute()`. anything reachable by keyboard — opening files, saving, finding text, the command palette — is available to agents programmatically.
+**Keyboard controls.** Agents can trigger any keyboard shortcut programmatically through `keyboardManager.execute()` over Tauri IPC. The same shortcuts humans use (`Ctrl + N`, `Ctrl + O`, `Ctrl + S`, etc.) are available to agents, so an agent-driven workflow can create new files, save, undo, find, and more just like a human user would.
 
-**path security**
-all file paths are validated before they touch the disk. path validation blocks directory traversal and other escape attempts, so agents stay within the allowed document roots.
+**Path security.** All file paths go through path validation before any read or write operation, preventing directory traversal and keeping agent file access scoped to safe locations.
 
-**command execution**
-the agent api provides 10 typed operations: `openDocument`, `readRange`, `insert`, `replaceRange`, `append`, `applyPatch`, `editJsonlRecord`, `validateDocument`, `saveDocument`, `detectConflicts`. they're described in the agent api operations table above.
+**Command set.** Ten typed agent operations are available:
 
-**keyboard shortcuts for agents**
-agents can invoke any shortcut programmatically through the keyboard controls above:
+| Operation | Description |
+|---|---|
+| `openDocument` | Open and inspect a document by path — returns doc id, version, format, encoding, and text. |
+| `readRange` | Read a character range `[start, end)` from a document. |
+| `insert` | Insert text at a character offset (expected-version precondition). |
+| `replaceRange` | Replace text between `[start, end)` (expected-version precondition). |
+| `append` | Append text to the end of a document. |
+| `applyPatch` | Apply a unified-diff patch to document text. |
+| `editJsonlRecord` | Edit an individual JSONL record by key (line-level awareness). |
+| `validateDocument` | Validate a document — returns diagnostics with errors and warnings. |
+| `saveDocument` | Save changes to disk (atomic write preserves encoding and format). |
+| `detectConflicts` | Detect on-disk modification conflicts via mtime comparison. |
 
-- `Ctrl+N` *New file*
-- `Ctrl+O` *Open file*
-- `Ctrl+S` *Save*
-- `Ctrl+F` *Find*
-- `Ctrl+P` *Command Palette*
-- `Ctrl+Z` *Undo*
-- `Ctrl+Y` *Redo*
-- `Ctrl+G` *Find Next*
-- `Ctrl+A` *Select All*
-
-*tip:* combine typed operations with shortcut triggers to drive typ3 end to end from an agent.
+Agents combine these operations into structured workflows — for example, open a document, read a range, insert edits, validate the result, and save — all through the same document system that powers the UI.
 
 ---
 
