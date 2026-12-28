@@ -1,0 +1,108 @@
+// Typ3 validation engine ported to Blood.
+// Blood fits this layer: pure functions, typed effects, refinement types,
+// built-in verification, no garbage collector. See BLOOD_MIGRATION_REVIEW.md.
+
+fn json_valid(text: str) -> [Diagnostic] {
+    let diagnostics = .[]
+    match std.json.parse(text) {
+        .Ok(_) => diagnostics,
+        .Err(e) => .[
+            Diagnostic {
+                rule_id: "json.syntax",
+                message: e.message,
+                severity: .Error,
+                start_line: e.line,
+                start_col: e.col,
+                end_line: e.line,
+                end_col: e.col + 1,
+                version: 0,
+            },
+        ],
+    }
+}
+
+fn jsonl_valid(text: str) -> [Diagnostic] {
+    let diagnostics = .[]
+    let lines = std.str.split_lines(text)
+    let mut line_index: u64 = 0
+    while line_index < lines.len {
+        let line = lines[line_index]
+        if std.str.trim(line) == "" {
+            line_index = line_index + 1
+            continue
+        }
+        match std.json.parse(line) {
+            .Ok(_) => {},
+            .Err(e) => {
+                diagnostics.push(Diagnostic {
+                    rule_id: "jsonl.line",
+                    message: e.message,
+                    severity: .Error,
+                    start_line: line_index,
+                    start_col: e.col,
+                    end_line: line_index,
+                    end_col: e.col + 1,
+                    version: 0,
+                })
+            },
+        }
+        line_index = line_index + 1
+    }
+    diagnostics
+}
+
+// Refinement: a non-empty line.
+type NonEmptyLine = str where self.len > 0
+
+fn delimited_valid(text: str, delimiter: str, rule_id: str) -> [Diagnostic] {
+    let diagnostics = .[]
+    let lines = std.str.split_lines(text)
+    let mut expected: Option<u64> = .None
+    let mut line_index: u64 = 0
+    while line_index < lines.len {
+        let line = lines[line_index]
+        if std.str.trim(line) == "" {
+            line_index = line_index + 1
+            continue
+        }
+        let columns = std.str.split(line, delimiter).len
+        match expected {
+            .None => expected = .Some(columns),
+            .Some(n) if columns != n => {
+                diagnostics.push(Diagnostic {
+                    rule_id: rule_id,
+                    message: "inconsistent column count",
+                    severity: .Error,
+                    start_line: line_index,
+                    start_col: 0,
+                    end_line: line_index,
+                    end_col: line.len,
+                    version: 0,
+                })
+            },
+            .Some(_) => {},
+        }
+        line_index = line_index + 1
+    }
+    diagnostics
+}
+
+pub struct Diagnostic {
+    rule_id: str,
+    message: str,
+    severity: Severity,
+    start_line: u64,
+    start_col: u64,
+    end_line: u64,
+    end_col: u64,
+    version: u64,
+}
+
+pub enum Severity {
+    .Error,
+    .Warning,
+}
+
+pub fn main() needs {} {
+    // Entry point for `blood test` / `blood run`.
+}
