@@ -29,16 +29,18 @@ export class TauriFileIO implements FileIO {
     return invoke<ReadResult>('read_file', { path });
   }
 
-  async readBuffer(path: string): Promise<Buffer> {
-    const bytes = await invoke<Uint8Array>('read_buffer', { path });
-    return Buffer.from(bytes);
+  async readBuffer(path: string): Promise<Uint8Array> {
+    return invoke<Uint8Array>('read_buffer', { path });
   }
 
   async write(opts: WriteOptions): Promise<WriteResult> {
     if (opts.bytes) {
+      const b64 = typeof btoa !== 'undefined'
+        ? btoa(String.fromCharCode(...opts.bytes))
+        : Buffer.from(opts.bytes).toString('base64');
       return invoke<WriteResult>('write_file', {
         ...opts,
-        bytes: Buffer.from(opts.bytes).toString('base64'),
+        bytes: b64,
       } as unknown as Record<string, unknown>);
     }
     return invoke<WriteResult>('write_file', opts as unknown as Record<string, unknown>);

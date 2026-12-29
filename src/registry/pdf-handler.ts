@@ -10,8 +10,8 @@
 
 import type { BinaryFormatHandler, DetectionHint } from './format-handler';
 
-// pdf-parse exports PDFParse as a named export (no default export).
-const pdfParse = (require('pdf-parse') as { PDFParse: (buffer: Buffer) => Promise<{ text: string }> }).PDFParse;
+// pdf-parse v2.x exports PDFParse as a named export (class, must be instantiated with `new`).
+const { PDFParse } = require('pdf-parse');
 
 import { PDFDocument } from 'pdf-lib';
 
@@ -52,12 +52,13 @@ export const pdfHandler: BinaryFormatHandler = {
   precedence: 40,
   detect: (hint: DetectionHint) => (hint.extension === '.pdf' ? 0.95 : 0),
 
-  extract: async (buffer: Buffer): Promise<string> => {
-    const data = await pdfParse(buffer);
-    return data.text ?? '';
+  extract: async (buffer: Uint8Array): Promise<string> => {
+    const parser = new PDFParse({ data: buffer });
+    const result = await parser.getText();
+    return result.text ?? '';
   },
 
-  regenerate: async (text: string): Promise<Buffer> => {
+  regenerate: async (text: string): Promise<Uint8Array> => {
     const pdf = await PDFDocument.create();
     const lines = splitIntoLines(text);
     let page = pdf.addPage([600, 800]);

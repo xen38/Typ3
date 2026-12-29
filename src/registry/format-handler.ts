@@ -52,19 +52,19 @@ export interface FileFormatHandler {
    * Extract editable text from a raw binary buffer. Optional; only handlers
    * for lossy binary formats (PDF, DOCX, ...) implement this.
    */
-  extract?(buffer: Buffer): Promise<string>;
+  extract?(buffer: Uint8Array): Promise<string>;
   /**
    * Regenerate a binary buffer from edited text. Optional; only handlers for
    * lossy binary formats implement this. Save-back is lossy (formatting,
    * images, fonts, layout are not preserved).
    */
-  regenerate?(text: string): Promise<Buffer>;
+  regenerate?(text: string): Promise<Uint8Array>;
 }
 
 /** Handler that can extract/regenerate lossy binary documents. */
 export interface BinaryFormatHandler extends FileFormatHandler {
-  extract: (buffer: Buffer) => Promise<string>;
-  regenerate: (text: string) => Promise<Buffer>;
+  extract: (buffer: Uint8Array) => Promise<string>;
+  regenerate: (text: string) => Promise<Uint8Array>;
 }
 
 export interface FormatRegistry {

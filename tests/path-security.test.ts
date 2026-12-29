@@ -57,11 +57,11 @@ describe('isReadOnlyPath / isBinaryPath', () => {
     expect(isReadOnlyPath('image.png')).toBe(true);
   });
 
-  it('treats pdf/docx as writable (lossy editable formats)', () => {
-    expect(isBinaryPath('document.pdf')).toBe(false);
-    expect(isBinaryPath('document.docx')).toBe(false);
-    expect(isReadOnlyPath('document.pdf')).toBe(false);
-    expect(isReadOnlyPath('document.docx')).toBe(false);
+  it('treats pdf/docx as read-only binary (lossy editable via handlers only)', () => {
+    expect(isBinaryPath('document.pdf')).toBe(true);
+    expect(isBinaryPath('document.docx')).toBe(true);
+    expect(isReadOnlyPath('document.pdf')).toBe(true);
+    expect(isReadOnlyPath('document.docx')).toBe(true);
   });
 
   it('treats text files as writable', () => {

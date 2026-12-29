@@ -5,6 +5,7 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, State};
+use base64::Engine;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Serialization types matching the TypeScript FileIO contract
@@ -70,7 +71,7 @@ pub struct WatchEvent {
 // ─────────────────────────────────────────────────────────────────────────────
 
 pub struct WatchState {
-    pub watchers: Mutex<HashMap<String, thread::JoinHandle<()>>>,
+    pub watchers: Mutex<HashMap<String, (thread::JoinHandle<()>, std::sync::mpsc::Sender<()>)>>,
 }
 
 impl WatchState {
@@ -210,7 +211,7 @@ pub async fn write_file(opts: WriteOptions) -> Result<WriteResult, String> {
 
     // Encode content: raw bytes (base64) take precedence for binary save-back.
     let bytes = match &opts.bytes {
-        Some(b64) => base64_decode(b64),
+        Some(b64) => base64_decode(b64)?,
         None => encode_content(&opts.text, &opts.encoding),
     };
 
@@ -298,10 +299,10 @@ fn encode_content(text: &str, encoding: &Option<WriteEncoding>) -> Vec<u8> {
     parts.concat()
 }
 
-fn base64_decode(input: &str) -> Vec<u8> {
+fn base64_decode(input: &str) -> Result<Vec<u8>, String> {
     base64::engine::general_purpose::STANDARD
         .decode(input)
-        .unwrap_or_default()
+        .map_err(|e| format!("Failed to decode base64: {}", e))
 }
 
 #[tauri::command]
@@ -341,6 +342,7 @@ pub async fn watch_start(
     let path_buf = PathBuf::from(&path);
     let watch_id = format!("{:x}", now_ms());
 
+    let (stop_tx, stop_rx) = std::sync::mpsc::channel();
     let app_clone = app.clone();
     let handle = thread::spawn(move || {
         let mut last_mtime: Option<u64> = None;
@@ -348,7 +350,10 @@ pub async fn watch_start(
         let mut last_exists = true;
 
         loop {
-            thread::sleep(std::time::Duration::from_millis(2000));
+            // Poll every 2 seconds, but stop immediately if requested.
+            if stop_rx.recv_timeout(std::time::Duration::from_millis(2000)).is_ok() {
+                return;
+            }
 
             let stat = match std::fs::metadata(&path_buf) {
                 Ok(m) => m,
@@ -401,7 +406,7 @@ pub async fn watch_start(
         }
     });
 
-    state.watchers.lock().unwrap().insert(watch_id.clone(), handle);
+    state.watchers.lock().unwrap().insert(watch_id.clone(), (handle, stop_tx));
     Ok(watch_id)
 }
 
@@ -424,11 +429,10 @@ pub async fn execute_shortcut(app: AppHandle, shortcut_id: String) -> Result<(),
 
 #[tauri::command]
 pub async fn watch_stop(watch_id: String, state: State<'_, WatchState>) -> Result<(), String> {
-    if let Some(handle) = state.watchers.lock().unwrap().remove(&watch_id) {
-        // The thread runs forever; we can't force-stop it, but removing it
-        // from the map means it will be dropped when the process ends.
-        // Threads cannot be killed safely in Rust; we just detach.
-        let _ = handle; // intentionally detached
+    if let Some((handle, stop_tx)) = state.watchers.lock().unwrap().remove(&watch_id) {
+        // Signal the watcher thread to stop, then join it.
+        let _ = stop_tx.send(());
+        let _ = handle.join();
     }
     Ok(())
 }

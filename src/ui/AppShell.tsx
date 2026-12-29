@@ -302,7 +302,7 @@ export default function AppShell() {
                     const resolve = lossyConfirmResolve;
                     setLossyConfirmResolve(null);
                     setLossyConfirmPath(null);
-                    resolve(true);
+                    resolve?.(true);
                   }}
                   style={{ background: 'var(--typ3-accent)', color: 'var(--typ3-inverse-text)', border: 'none', padding: '6px 14px', cursor: 'pointer', borderRadius: 4, fontWeight: 700 }}
                 >

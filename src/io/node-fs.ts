@@ -35,7 +35,7 @@ export class NodeFileIO implements FileIO {
     return readFile(path);
   }
 
-  async readBuffer(path: string): Promise<Buffer> {
+  async readBuffer(path: string): Promise<Uint8Array> {
     return fs.readFile(path);
   }
 

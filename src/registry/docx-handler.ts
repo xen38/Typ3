@@ -11,7 +11,7 @@
 import type { BinaryFormatHandler, DetectionHint } from './format-handler';
 
 const mammoth = require('mammoth') as {
-  extractRawText: (input: { buffer: Buffer }) => Promise<{ value: string; messages: unknown[] }>;
+  extractRawText: (input: { buffer: Uint8Array }) => Promise<{ value: string; messages: unknown[] }>;
 };
 
 import { Document, Packer, Paragraph, TextRun } from 'docx';
@@ -49,12 +49,12 @@ export const docxHandler: BinaryFormatHandler = {
   precedence: 40,
   detect: (hint: DetectionHint) => (hint.extension === '.docx' ? 0.95 : 0),
 
-  extract: async (buffer: Buffer): Promise<string> => {
+  extract: async (buffer: Uint8Array): Promise<string> => {
     const result = await mammoth.extractRawText({ buffer });
     return result.value ?? '';
   },
 
-  regenerate: async (text: string): Promise<Buffer> => {
+  regenerate: async (text: string): Promise<Uint8Array> => {
     const lines = splitIntoLines(text);
 
     const doc = new Document({

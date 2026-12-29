@@ -40,8 +40,6 @@ import { TauriFileIO } from '../io/tauri-fs';
 import { ValidationEngineImpl } from '../validation/engine';
 import { FormatRegistry } from '../registry/registry';
 import { registerAllHandlers } from '../registry/handlers';
-import { FormatRegistry } from '../registry/registry';
-import { registerAllHandlers } from '../registry/handlers';
 import type { FileFormatHandler } from '../registry/format-handler';
 
 /** Detect whether the app is running inside Tauri (production desktop). */
@@ -161,6 +159,21 @@ function findJsonlRecordByKey(text: string, key: string): number {
   return -1;
 }
 
+/** Split a path into (extension with dot, basename without extension).
+ *
+ * Handles dotfiles (`.gitignore` → ext=``, basename=`.gitignore`) and
+ * extensionless files (`Dockerfile` → ext=``, basename=`Dockerfile`).
+ */
+function splitExtension(path: string): { extension: string; basename: string } {
+  const fullName = path.split(/[/\\]/).pop() ?? '';
+  // A leading dot followed by no other dot means it's a dotfile, not an extension.
+  const dotIdx = fullName.lastIndexOf('.');
+  if (dotIdx <= 0) {
+    return { extension: '', basename: fullName };
+  }
+  return { extension: fullName.slice(dotIdx).toLowerCase(), basename: fullName.slice(0, dotIdx) };
+}
+
 /** Real AgentAPI implementation backed by an in-memory document store. */
 export class AgentApiImpl implements AgentAPI {
   private docs = new Map<DocId, Document>();
@@ -214,9 +227,10 @@ export class AgentApiImpl implements AgentAPI {
 
   private async openDocument(input: OpenDocumentInput): Promise<OpResult> {
     // Detect the format handler for this file.
+    const { extension, basename } = splitExtension(input.path);
     const hint = {
-      extension: input.path.slice(input.path.lastIndexOf('.')).toLowerCase(),
-      basename: input.path.split(/[/\\]/).pop() ?? '',
+      extension,
+      basename,
       name: input.path.split(/[/\\]/).pop() ?? '',
       mime: null,
       firstBytes: null,
@@ -225,7 +239,7 @@ export class AgentApiImpl implements AgentAPI {
 
     // For lossy binary formats (pdf/docx), read raw bytes and extract text.
     if (handler && typeof (handler as { extract?: unknown }).extract === 'function') {
-      let buffer: Buffer;
+      let buffer: Uint8Array;
       try {
         buffer = await this.io.readBuffer(input.path);
       } catch (err) {
@@ -234,7 +248,7 @@ export class AgentApiImpl implements AgentAPI {
       }
       let extracted: string;
       try {
-        extracted = await (handler as { extract: (buffer: Buffer) => Promise<string> }).extract(buffer);
+        extracted = await (handler as { extract: (buffer: Uint8Array) => Promise<string> }).extract(buffer);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         return failResult('unknown', 0, `openDocument: extract failed: ${message}`);
@@ -427,9 +441,10 @@ export class AgentApiImpl implements AgentAPI {
     }
 
     // Detect handler for lossy binary save-back (pdf/docx → regenerate bytes).
+    const { extension, basename } = splitExtension(targetPath);
     const hint = {
-      extension: targetPath.slice(targetPath.lastIndexOf('.')).toLowerCase(),
-      basename: targetPath.split(/[/\\]/).pop() ?? '',
+      extension,
+      basename,
       name: targetPath.split(/[/\\]/).pop() ?? '',
       mime: null,
       firstBytes: null,
@@ -438,7 +453,7 @@ export class AgentApiImpl implements AgentAPI {
 
     try {
       if (handler && typeof (handler as { regenerate?: unknown }).regenerate === 'function') {
-        const bytes = await (handler as { regenerate: (text: string) => Promise<Buffer> }).regenerate(doc.text);
+        const bytes = await (handler as { regenerate: (text: string) => Promise<Uint8Array> }).regenerate(doc.text);
         await this.io.write({ path: targetPath, bytes });
       } else {
         await this.io.write({
