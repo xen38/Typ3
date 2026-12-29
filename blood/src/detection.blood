@@ -44,9 +44,34 @@ pub fn detect(name: str) -> Format {
 }
 
 fn detect_extension(lower: str) -> Format {
-    match std.str.take_while_reverse(lower, |c| c != '.') {
-        // extension handling delegated to std.str.split_last on '.'
-        _ => .Unknown,
+    // Split on '.' and take the last segment as the extension.
+    let parts = std.str.split(lower, '.')
+    let ext = if parts.len > 0 {
+        parts[parts.len - 1]
+    } else {
+        ""
+    }
+    match ext {
+        "md" | "mdx" | "markdown" | "rst" | "adoc" => .Markdown,
+        "txt" | "text" | "log" => .PlainText,
+        "ts" | "tsx" => .TypeScript,
+        "js" | "jsx" | "mjs" | "cjs" => .JavaScript,
+        "py" | "pyw" => .Python,
+        "rs" => .Rust,
+        "json" | "jsonc" | "json5" => .Json,
+        "jsonl" => .Jsonl,
+        "yaml" | "yml" => .Yaml,
+        "toml" => .Toml,
+        "xml" | "xhtml" => .Xml,
+        "csv" => .Csv,
+        "tsv" => .Tsv,
+        "html" | "htm" => .Html,
+        "css" | "scss" | "sass" | "less" => .Css,
+        "sql" => .Sql,
+        "sh" | "bash" | "zsh" | "fish" | "ps1" | "psm1" | "psd1" | "bat" | "cmd" => .Shell,
+        "diff" | "patch" => .Diff,
+        "env" => .Env,
+        _ => .PlainText,
     }
 }
 
