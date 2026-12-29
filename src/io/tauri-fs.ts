@@ -36,7 +36,7 @@ export class TauriFileIO implements FileIO {
   async write(opts: WriteOptions): Promise<WriteResult> {
     if (opts.bytes) {
       const b64 = typeof btoa !== 'undefined'
-        ? btoa(String.fromCharCode(...opts.bytes))
+        ? btoa(opts.bytes.reduce((acc, b) => acc + String.fromCharCode(b), ''))
         : Buffer.from(opts.bytes).toString('base64');
       return invoke<WriteResult>('write_file', {
         ...opts,
