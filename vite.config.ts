@@ -12,7 +12,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     // tests/e2e are Playwright specs (@playwright/test), not vitest tests.
-    exclude: ['tests/e2e/**'],
+    exclude: ['tests/e2e/**', '**/node_modules/**'],
   },
   resolve: {
     alias: {

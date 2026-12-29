@@ -465,6 +465,8 @@ function builtinValidator(formatId: string): (text: string) => Diagnostic[] {
       return (text: string) => validateBraces(text, 'csharp.syntax');
     case 'go':
       return (text: string) => validateBraces(text, 'go.syntax');
+    case 'rust':
+      return (text: string) => validateBraces(text, 'rust.syntax');
     case 'php':
       return (text: string) => validateBraces(text, 'php.syntax');
     case 'dart':
