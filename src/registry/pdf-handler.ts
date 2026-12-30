@@ -10,10 +10,16 @@
 
 import type { BinaryFormatHandler, DetectionHint } from './format-handler';
 
-// pdf-parse v2.x exports PDFParse as a named export (class, must be instantiated with `new`).
-const { PDFParse } = require('pdf-parse');
-
 import { PDFDocument } from 'pdf-lib';
+
+// pdf-parse is required lazily inside extract() so importing this module
+// (e.g. for format detection/registration in jsdom) does not load pdfjs-dist,
+// which references DOM globals (e.g. DOMMatrix) not available in jsdom.
+function pdfParse() {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { PDFParse } = require('pdf-parse');
+  return PDFParse;
+}
 
 /** Rough characters per line at 12pt on a 600pt-wide page. */
 const CHARS_PER_LINE = 85;
@@ -53,7 +59,7 @@ export const pdfHandler: BinaryFormatHandler = {
   detect: (hint: DetectionHint) => (hint.extension === '.pdf' ? 0.95 : 0),
 
   extract: async (buffer: Uint8Array): Promise<string> => {
-    const parser = new PDFParse({ data: buffer });
+    const parser = new (pdfParse())({ data: buffer });
     const result = await parser.getText();
     return result.text ?? '';
   },
