@@ -86,18 +86,76 @@ function validatePlain(): Diagnostic[] {
   return [];
 }
 
-/** Lightweight brace-balance validator for C-family languages. */
+/** Lightweight brace-balance validator for C-family languages.
+ *
+ * Braces inside string literals ('', "", ``) and comments (single-line //
+ * and multi-line comments) are ignored so they don't produce false
+ * "unmatched bracket" diagnostics.
+ */
 function validateBraces(text: string, ruleId: string): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   const stack: { ch: string; line: number; col: number }[] = [];
   const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
   const lines = text.split(/\r?\n/);
+
+  let inSingleQuote = false;
+  let inDoubleQuote = false;
+  let inTemplate = false;
+  let inBlockComment = false;
+
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
     const line = lines[lineIndex]!;
-    for (let col = 0; col < line.length; col += 1) {
-      const ch = line[col];
+    let inLineComment = false;
+    let i = 0;
+    while (i < line.length) {
+      const ch = line[i]!;
+      const next = line[i + 1];
+
+      if (!inSingleQuote && !inDoubleQuote && !inTemplate && !inBlockComment) {
+        if (ch === '/' && next === '/') {
+          inLineComment = true;
+        } else if (ch === '/' && next === '*') {
+          inBlockComment = true;
+          i += 2;
+          continue;
+        }
+      }
+
+      if (inLineComment || inBlockComment) {
+        if (inBlockComment && ch === '*' && next === '/') {
+          inBlockComment = false;
+          i += 2;
+          continue;
+        }
+        i += 1;
+        continue;
+      }
+
+      if (inSingleQuote) {
+        if (ch === '\\') { i += 2; continue; }
+        if (ch === "'") inSingleQuote = false;
+        i += 1;
+        continue;
+      }
+      if (inDoubleQuote) {
+        if (ch === '\\') { i += 2; continue; }
+        if (ch === '"') inDoubleQuote = false;
+        i += 1;
+        continue;
+      }
+      if (inTemplate) {
+        if (ch === '\\') { i += 2; continue; }
+        if (ch === '`') inTemplate = false;
+        i += 1;
+        continue;
+      }
+
+      if (ch === "'") { inSingleQuote = true; i += 1; continue; }
+      if (ch === '"') { inDoubleQuote = true; i += 1; continue; }
+      if (ch === '`') { inTemplate = true; i += 1; continue; }
+
       if (ch === '(' || ch === '[' || ch === '{') {
-        stack.push({ ch, line: lineIndex, col });
+        stack.push({ ch, line: lineIndex, col: i });
       } else if (ch === ')' || ch === ']' || ch === '}') {
         const top = stack.pop();
         if (top === undefined || top.ch !== pairs[ch]) {
@@ -106,13 +164,14 @@ function validateBraces(text: string, ruleId: string): Diagnostic[] {
             message: `unmatched closing bracket ${ch}`,
             severity: 'error',
             startLine: lineIndex,
-            startCol: col,
+            startCol: i,
             endLine: lineIndex,
-            endCol: col + 1,
+            endCol: i + 1,
             version: 0,
           });
         }
       }
+      i += 1;
     }
   }
   for (const entry of stack) {

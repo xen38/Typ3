@@ -226,10 +226,14 @@ describe('IDE — multi-file project state isolation', () => {
     });
     expect(edit.ok).toBe(true);
 
-    expect(doc0.text).toContain('let y = 2');
+    // doc0 was fetched before the edit; mutate() stores a new Document object,
+    // so re-fetch to observe the updated text/version. doc1/doc2 were never
+    // replaced in the store, so their references stay valid.
+    const doc0After = api.get(docIds[0]!);
+    expect(doc0After!.text).toContain('let y = 2');
     expect(doc1.text).toBe('x = 1\n');
     expect(doc2.text).toBe('fn main() {}\n');
-    expect(doc0.version).toBe(2);
+    expect(doc0After!.version).toBe(2);
     expect(doc1.version).toBe(1);
     expect(doc2.version).toBe(1);
   });
@@ -303,5 +307,28 @@ describe('IDE — AgentInterface UI-level workflow on a source file', () => {
 
     const onDisk = await fs.readFile(filePath, 'utf8');
     expect(onDisk).toContain('console.log(msg)');
+  });
+});
+
+describe('IDE — validation string/comment awareness', () => {
+  it('ignores braces inside string literals and comments (no false positives)', () => {
+    const engine = new ValidationEngineImpl();
+    const valid = [
+      'console.log("}");\nconst x = (1 + 2);\n',
+      'fn main() {\n    println!(")");\n}\n',
+      'const s = "{ [ ( "; // braces in comment { [ (\n/* block comment } ) { */\n',
+    ];
+    for (const text of valid) {
+      const diags = engine.validate('d1', text, 'typescript', 1);
+      expect(diags).toEqual([]);
+    }
+  });
+
+  it('still catches unbalanced braces that sit outside strings', () => {
+    const engine = new ValidationEngineImpl();
+    const broken = 'console.log("}");\nconst x = {\n';
+    const diags = engine.validate('d1', broken, 'typescript', 1);
+    expect(diags.length).toBeGreaterThan(0);
+    expect(diags[0]!.severity).toBe('error');
   });
 });
