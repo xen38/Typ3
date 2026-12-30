@@ -1,0 +1,18 @@
+[project]
+name = "typ3-blood"
+version = "0.1.0"
+description = "Typ3 validation & I/O layer written in Blood"
+edition = "2026"
+
+[target]
+# Blood compiles to native code and WebAssembly. Default to native; set
+# BLOOD_CPU=generic on older CPUs (this environment's prebuilt binary needs
+# Haswell/Zen+; see BLOOD_MIGRATION_REVIEW.md).
+value = "native"
+
+[build]
+# `blood build` emits a CDylib that the Tauri (Rust) backend links, and a
+# wasm bundle the frontend can load. Outputs go to src-tauri/blood/ and
+# src/blood-wasm/ respectively.
+native-out = "src-tauri/blood"
+wasm-out = "src/blood-wasm"

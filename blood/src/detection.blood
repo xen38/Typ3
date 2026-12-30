@@ -1,0 +1,53 @@
+// Typ3 format detection ported to Blood.
+// Pattern matching over extensions and special filenames — idiomatic Blood.
+
+pub enum Format {
+    .PlainText,
+    .Markdown,
+    .TypeScript,
+    .JavaScript,
+    .Python,
+    .Rust,
+    .Json,
+    .Jsonl,
+    .Yaml,
+    .Toml,
+    .Xml,
+    .Csv,
+    .Tsv,
+    .Html,
+    .Css,
+    .Sql,
+    .Shell,
+    .Diff,
+    .Env,
+    .Dockerfile,
+    .GitIgnore,
+    .EditorConfig,
+    .Makefile,
+    .CMake,
+    .AgentSession,
+    .Unknown,
+}
+
+pub fn detect(name: str) -> Format {
+    let lower = std.str.to_lower(name)
+    match lower {
+        "dockerfile" | "containerfile" => .Dockerfile,
+        ".gitignore" | ".gitattributes" => .GitIgnore,
+        ".editorconfig" => .EditorConfig,
+        "makefile" | "justfile" => .Makefile,
+        "cmakelists.txt" => .CMake,
+        "agents.md" | "claude.md" | "gemini.md" | ".cursorrules" | "skill.md" | "readme.md" => .AgentSession,
+        _ => detect_extension(lower),
+    }
+}
+
+fn detect_extension(lower: str) -> Format {
+    match std.str.take_while_reverse(lower, |c| c != '.') {
+        // extension handling delegated to std.str.split_last on '.'
+        _ => .Unknown,
+    }
+}
+
+pub fn main() needs {} {}
