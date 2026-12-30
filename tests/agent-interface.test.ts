@@ -92,6 +92,10 @@ class MockFileIO implements FileIO {
     return { version: 1, mtimeMs: 2 };
   }
 
+  async readBuffer(path: string): Promise<Uint8Array> {
+    return new TextEncoder().encode('file content');
+  }
+
   async stat(): Promise<StatResult> {
     return { exists: true, size: 0, mtimeMs: 0, isReadOnly: false };
   }

@@ -28,6 +28,9 @@ import { SaveAsTab } from './components/SaveAsTab';
 import { ShortcutsTab } from './components/ShortcutsTab';
 import './theme.css';
 
+/** Formats whose save-back is lossy (formatting/images/fonts/layout not preserved). */
+const LOSSY_FORMATS = new Set(['pdf', 'docx']);
+
 const GRID_CLASS: Record<number, string> = {
   1: 'one-col',
   2: 'two-cols',
@@ -42,6 +45,8 @@ export default function AppShell() {
   const [newFileOpen, setNewFileOpen] = useState(false);
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [lossyConfirmPath, setLossyConfirmPath] = useState<string | null>(null);
+  const [lossyConfirmResolve, setLossyConfirmResolve] = useState<((v: boolean) => void) | null>(null);
 
   // Layout model is the source of truth for tabs/splits; subscribe to re-render.
   const layoutRef = useRef(new LayoutModelImpl());
@@ -112,6 +117,13 @@ export default function AppShell() {
   const handleSaveFile = async () => {
     if (!activeDoc) return;
     if (activeDoc.path) {
+      // Lossy-conversion warning before save-back for pdf/docx.
+      if (LOSSY_FORMATS.has(activeDoc.formatId)) {
+        await new Promise<boolean>((resolve) => {
+          setLossyConfirmPath(activeDoc.path);
+          setLossyConfirmResolve(resolve);
+        });
+      }
       try {
         await invoke('write_file', { path: activeDoc.path, text: activeDoc.text });
       } catch (err) {
@@ -269,6 +281,37 @@ export default function AppShell() {
         <NewFileTab open={newFileOpen} onClose={() => setNewFileOpen(false)} onDone={handleNewFileDone} />
         <SaveAsTab open={saveAsOpen} onClose={() => setSaveAsOpen(false)} onDone={handleSaveAsDone} currentFormat={activeDoc?.formatId ?? 'plain-text'} />
         <ShortcutsTab open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        {lossyConfirmPath && (
+          <div className="typ3-modal typ3-modal-backdrop" style={{ display: 'flex', position: 'fixed', inset: 0, zIndex: 50, alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)' }}>
+            <div className="typ3-modal" style={{ background: 'var(--typ3-bg)', border: '1px solid var(--typ3-border)', borderRadius: 8, padding: 24, minWidth: 420, color: 'var(--typ3-text)' }}>
+              <div style={{ fontWeight: 700, marginBottom: 10 }}>⚠️ Lossy conversion</div>
+              <div style={{ marginBottom: 16, fontSize: 13, lineHeight: 1.5 }}>
+                Saving <b>{lossyConfirmPath.split(/[/\\]/).pop() ?? lossyConfirmPath}</b> back to <b>{lossyConfirmPath.split('.').pop()?.toUpperCase() ?? 'document'}</b> will regenerate it from plain text.<br />
+                Formatting, images, fonts, and layout will <b>not</b> be preserved. This is a lossy, text-only round trip.<br />
+                Proceed anyway?
+              </div>
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                <button
+                  onClick={() => { setLossyConfirmResolve(null); setLossyConfirmPath(null); }}
+                  style={{ background: 'none', border: '1px solid var(--typ3-border)', padding: '6px 12px', cursor: 'pointer', borderRadius: 4 }}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    const resolve = lossyConfirmResolve;
+                    setLossyConfirmResolve(null);
+                    setLossyConfirmPath(null);
+                    resolve?.(true);
+                  }}
+                  style={{ background: 'var(--typ3-accent)', color: 'var(--typ3-inverse-text)', border: 'none', padding: '6px 14px', cursor: 'pointer', borderRadius: 4, fontWeight: 700 }}
+                >
+                  Save anyway
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

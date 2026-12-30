@@ -119,6 +119,9 @@ const EXTENSIONS: Record<string, string> = {
   '.psd1': 'shell',
   '.bat': 'shell',
   '.cmd': 'shell',
+  '.jsonl': 'jsonl',
+  '.pdf': 'pdf',
+  '.docx': 'docx',
   '.csv': 'csv',
   '.tsv': 'tsv',
 };

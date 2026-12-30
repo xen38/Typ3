@@ -8,6 +8,7 @@ pub fn run() {
     .manage(WatchState::new())
     .invoke_handler(tauri::generate_handler![
       commands::read_file,
+      commands::read_buffer,
       commands::write_file,
       commands::stat_file,
       commands::watch_start,

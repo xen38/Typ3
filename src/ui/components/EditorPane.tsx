@@ -18,6 +18,8 @@ import {
 import { applyEdit, type Document, type Edit } from '../../core/document';
 import { editorViewRegistry } from '../../keyboard/editor-registry';
 
+const LOSSY_FORMATS = new Set(['pdf', 'docx']);
+
 export interface EditorPaneProps {
   doc: Document;
   onChange: (doc: Document) => void;
@@ -89,6 +91,14 @@ export function EditorPane({ doc, onChange }: EditorPaneProps) {
         {doc.dirty && (
           <span style={{ color: 'var(--typ3-accent)', fontWeight: 700, marginLeft: 8 }}>
             ● unsaved
+          </span>
+        )}
+        {LOSSY_FORMATS.has(doc.formatId) && (
+          <span
+            title="Lossy format: save-back regenerates the file from plain text; formatting/images/fonts/layout are not preserved."
+            style={{ color: '#f59e0b', fontWeight: 700, fontSize: 11, marginLeft: 8 }}
+          >
+            ⚠ lossy
           </span>
         )}
         <button

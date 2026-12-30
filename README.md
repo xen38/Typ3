@@ -70,11 +70,13 @@
 
 ### F. Non-Text / Binary Files
 
-PDF, DOCX, and other binary containers 
-- -> read-only / preview adapters
-- -> extracted text where applicable
-- -> clear read-only status
-- -> never silently convert or overwrite as plain text.
+PDF, DOCX, and other binary containers
+- -> editable via lossy text round-trip (extract → edit → regenerate)
+- -> PDF: text extracted with pdf-parse, regenerated as plain PDF with pdf-lib
+- -> DOCX: text extracted with mammoth.js, regenerated as plain DOCX with docx
+- -> formatting, images, fonts, and layout are NOT preserved (clearly labeled "lossy")
+- -> lossy-conversion warning shown before open and before save-back
+- -> original file location/encoding conventions preserved where possible
 
 ---
 

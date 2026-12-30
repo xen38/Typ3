@@ -12,6 +12,8 @@
  */
 
 import type { FileFormatHandler, FormatRegistry } from './format-handler';
+import { pdfHandler } from './pdf-handler';
+import { docxHandler } from './docx-handler';
 
 function handler(overrides: Partial<FileFormatHandler>): FileFormatHandler {
   return {
@@ -49,6 +51,18 @@ const ALL_HANDLERS: FileFormatHandler[] = [
     },
     precedence: 100,
     detect: () => 0.5,
+  }),
+
+  // PDF — lossy editable (text extracted on open, plain PDF regenerated on save).
+  handler({
+    ...pdfHandler,
+    detect: pdfHandler.detect,
+  }),
+
+  // DOCX — lossy editable (text extracted on open, plain DOCX regenerated on save).
+  handler({
+    ...docxHandler,
+    detect: docxHandler.detect,
   }),
 
   // Markdown & docs.
