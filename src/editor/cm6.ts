@@ -24,6 +24,11 @@ import { markdown } from '@codemirror/lang-markdown';
 import { sql } from '@codemirror/lang-sql';
 import { xml } from '@codemirror/lang-xml';
 import { yaml } from '@codemirror/lang-yaml';
+import { go } from '@codemirror/lang-go';
+import { java } from '@codemirror/lang-java';
+import { cpp } from '@codemirror/lang-cpp';
+import { php } from '@codemirror/lang-php';
+import { vue } from '@codemirror/lang-vue';
 
 /** Default editor dimensions in pixels. */
 const DEFAULT_WIDTH = 800;
@@ -70,6 +75,17 @@ export function languageFor(formatId: string): Extension | null {
     case 'yaml':
     case 'yml':
       return yaml();
+    case 'go':
+      return go();
+    case 'java':
+      return java();
+    case 'c':
+    case 'cpp':
+      return cpp();
+    case 'php':
+      return php();
+    case 'vue':
+      return vue();
     default:
       return null;
   }

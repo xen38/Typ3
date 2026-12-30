@@ -44,7 +44,9 @@ function jsonSyntaxDiagnostic(text: string, error: unknown): Diagnostic {
 
 function validateJson(text: string): Diagnostic[] {
   try {
-    JSON.parse(text);
+    // JSONC / JSON5 may carry // comments; strip them before parsing.
+    const stripped = text.replace(/\/\/[^\n\r]*/g, '');
+    JSON.parse(stripped);
     return [];
   } catch (error) {
     return [jsonSyntaxDiagnostic(text, error)];
@@ -82,6 +84,146 @@ function validateJsonl(text: string): Diagnostic[] {
 
 function validatePlain(): Diagnostic[] {
   return [];
+}
+
+/** Lightweight brace-balance validator for C-family languages. */
+function validateBraces(text: string, ruleId: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const stack: { ch: string; line: number; col: number }[] = [];
+  const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+  const lines = text.split(/\r?\n/);
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex]!;
+    for (let col = 0; col < line.length; col += 1) {
+      const ch = line[col];
+      if (ch === '(' || ch === '[' || ch === '{') {
+        stack.push({ ch, line: lineIndex, col });
+      } else if (ch === ')' || ch === ']' || ch === '}') {
+        const top = stack.pop();
+        if (top === undefined || top.ch !== pairs[ch]) {
+          diagnostics.push({
+            ruleId,
+            message: `unmatched closing bracket ${ch}`,
+            severity: 'error',
+            startLine: lineIndex,
+            startCol: col,
+            endLine: lineIndex,
+            endCol: col + 1,
+            version: 0,
+          });
+        }
+      }
+    }
+  }
+  for (const entry of stack) {
+    diagnostics.push({
+      ruleId,
+      message: `unclosed opening bracket ${entry.ch}`,
+      severity: 'error',
+      startLine: entry.line,
+      startCol: entry.col,
+      endLine: entry.line,
+      endCol: entry.col + 1,
+      version: 0,
+    });
+  }
+  return diagnostics;
+}
+
+function validatePython(text: string): Diagnostic[] {
+  return validateBraces(text, 'python.syntax');
+}
+
+function validateRuby(text: string): Diagnostic[] {
+  const diagnostics = validateBraces(text, 'ruby.syntax');
+  const lines = text.split(/\r?\n/);
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex]!;
+    // Ruby: check for unbalanced `end` is complex; keep to brace balance only.
+    // Skip comment lines starting with #.
+  }
+  return diagnostics;
+}
+
+function validateLua(text: string): Diagnostic[] {
+  return validateBraces(text, 'lua.syntax');
+}
+
+function validateShell(text: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  const openIf = /^\s*if\b/;
+  const openCase = /^\s*case\b/;
+  const closeFi = /^\s*fi\b/;
+  const closeEsac = /^\s*esac\b/;
+  let ifCount = 0;
+  let caseCount = 0;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex]!;
+    if (openIf.test(line)) ifCount += 1;
+    if (closeFi.test(line)) {
+      if (ifCount === 0) {
+        diagnostics.push({
+          ruleId: 'shell.syntax',
+          message: 'fi without matching if',
+          severity: 'error',
+          startLine: lineIndex,
+          startCol: 0,
+          endLine: lineIndex,
+          endCol: line.length,
+          version: 0,
+        });
+      } else {
+        ifCount -= 1;
+      }
+    }
+    if (openCase.test(line)) caseCount += 1;
+    if (closeEsac.test(line)) {
+      if (caseCount === 0) {
+        diagnostics.push({
+          ruleId: 'shell.syntax',
+          message: 'esac without matching case',
+          severity: 'error',
+          startLine: lineIndex,
+          startCol: 0,
+          endLine: lineIndex,
+          endCol: line.length,
+          version: 0,
+        });
+      } else {
+        caseCount -= 1;
+      }
+    }
+  }
+  if (ifCount > 0) {
+    diagnostics.push({
+      ruleId: 'shell.syntax',
+      message: 'unclosed if block',
+      severity: 'error',
+      startLine: lines.length - 1,
+      startCol: 0,
+      endLine: lines.length - 1,
+      endCol: lines[lines.length - 1]!.length,
+      version: 0,
+    });
+  }
+  if (caseCount > 0) {
+    diagnostics.push({
+      ruleId: 'shell.syntax',
+      message: 'unclosed case block',
+      severity: 'error',
+      startLine: lines.length - 1,
+      startCol: 0,
+      endLine: lines.length - 1,
+      endCol: lines[lines.length - 1]!.length,
+      version: 0,
+    });
+  }
+  return diagnostics;
+}
+
+function validateGraphql(text: string): Diagnostic[] {
+  return validateBraces(text, 'graphql.syntax');
 }
 
 function validateYaml(text: string): Diagnostic[] {
@@ -296,6 +438,7 @@ function builtinValidator(formatId: string): (text: string) => Diagnostic[] {
     case 'toml':
       return validateToml;
     case 'xml':
+    case 'svg':
       return validateXml;
     case 'csv':
       return validateCsv;
@@ -306,6 +449,54 @@ function builtinValidator(formatId: string): (text: string) => Diagnostic[] {
     case 'diff':
     case 'patch':
       return validateDiff;
+    case 'javascript':
+    case 'jsx':
+    case 'mjs':
+    case 'cjs':
+    case 'typescript':
+    case 'tsx':
+      return (text: string) => validateBraces(text, 'typescript.syntax');
+    case 'c':
+    case 'cpp':
+      return (text: string) => validateBraces(text, 'cpp.syntax');
+    case 'java':
+      return (text: string) => validateBraces(text, 'java.syntax');
+    case 'csharp':
+      return (text: string) => validateBraces(text, 'csharp.syntax');
+    case 'go':
+      return (text: string) => validateBraces(text, 'go.syntax');
+    case 'php':
+      return (text: string) => validateBraces(text, 'php.syntax');
+    case 'dart':
+      return (text: string) => validateBraces(text, 'dart.syntax');
+    case 'swift':
+      return (text: string) => validateBraces(text, 'swift.syntax');
+    case 'kotlin':
+      return (text: string) => validateBraces(text, 'kotlin.syntax');
+    case 'scala':
+      return (text: string) => validateBraces(text, 'scala.syntax');
+    case 'python':
+    case 'pyw':
+      return validatePython;
+    case 'ruby':
+    case 'rb':
+      return validateRuby;
+    case 'lua':
+      return validateLua;
+    case 'sh':
+    case 'bash':
+    case 'zsh':
+    case 'fish':
+    case 'shell':
+    case 'ps1':
+    case 'psm1':
+    case 'psd1':
+    case 'bat':
+    case 'cmd':
+      return validateShell;
+    case 'graphql':
+    case 'gql':
+      return validateGraphql;
     case 'plain-text':
     case 'markdown':
     default:
