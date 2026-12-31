@@ -261,6 +261,59 @@ describe('AgentInterface', () => {
     expect(redone.data?.text).toBe('inserted hello world');
   });
 
+  it('undo stack is bounded at 100 entries (oldest edits drop off)', async () => {
+    const { iface } = setup();
+    await iface.openFile('/home/user/project/notes.txt');
+    // 120 edits; only the most recent 100 remain undoable.
+    for (let i = 0; i < 120; i++) {
+      await iface.replaceRange({ start: 0, end: 0, text: `${i} ` });
+    }
+    const undone = await iface.undo();
+    expect(undone.success).toBe(true);
+    // Undo restores text *before* the most recent edit: '118 ... 0 hello world'.
+    expect(undone.data?.text).toContain('118 ');
+    expect(undone.data?.text).not.toContain('119 ');
+    // Undo back to the oldest remaining entry (text before edit 20 = '19 ... 0');
+    // edits 0..19 have dropped off the stack, so '20 ' is absent.
+    let text = undone.data?.text ?? '';
+    for (let i = 0; i < 99; i++) {
+      const prev = await iface.undo();
+      expect(prev.success).toBe(true);
+      text = prev.data?.text ?? '';
+    }
+    expect(text).toContain('19 ');
+    expect(text).not.toContain('20 ');
+    expect(text).toContain('0 ');
+    // One more undo should exhaust the stack.
+    const exhausted = await iface.undo();
+    expect(exhausted.success).toBe(false);
+    expect(exhausted.error).toBe('nothing to undo');
+  });
+
+  it('redo stack is bounded at 100 entries', async () => {
+    const { iface } = setup();
+    await iface.openFile('/home/user/project/notes.txt');
+    // 120 edits, then undo the 100 undoable ones: redo stack holds 100.
+    for (let i = 0; i < 120; i++) {
+      await iface.replaceRange({ start: 0, end: 0, text: `${i} ` });
+    }
+    for (let i = 0; i < 100; i++) {
+      const prev = await iface.undo();
+      expect(prev.success).toBe(true);
+    }
+    expect((await iface.undo()).success).toBe(false);
+    // Redoing 100 times restores forward to the newest state ('119 ...').
+    let text = '';
+    for (let i = 0; i < 100; i++) {
+      const next = await iface.redo();
+      expect(next.success).toBe(true);
+      text = next.data?.text ?? '';
+    }
+    expect(text).toContain('119 ');
+    expect((await iface.redo()).success).toBe(false);
+    expect((await iface.redo()).error).toBe('nothing to redo');
+  });
+
   it('propagates AgentAPI failures', async () => {
     const { iface, api } = setup();
     api.shouldFail = true;
