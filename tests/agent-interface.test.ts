@@ -92,7 +92,7 @@ class MockFileIO implements FileIO {
     return { version: 1, mtimeMs: 2 };
   }
 
-  async readBuffer(path: string): Promise<Uint8Array> {
+  async readBuffer(_path: string): Promise<Uint8Array> {
     return new TextEncoder().encode('file content');
   }
 

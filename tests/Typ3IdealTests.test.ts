@@ -11,7 +11,6 @@ import { describe, expect, it } from 'vitest';
 import { detectFormat, detectFormatWithConfidence } from '@/registry/detection';
 import { ValidationEngineImpl } from '@/validation/engine';
 import { languageFor } from '@/editor/cm6';
-import type { Diagnostic } from '@/validation/diagnostic';
 
 const engine = new ValidationEngineImpl();
 

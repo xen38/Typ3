@@ -40,7 +40,6 @@ import { TauriFileIO } from '../io/tauri-fs';
 import { ValidationEngineImpl } from '../validation/engine';
 import { FormatRegistry } from '../registry/registry';
 import { registerAllHandlers } from '../registry/handlers';
-import type { FileFormatHandler } from '../registry/format-handler';
 
 /** Detect whether the app is running inside Tauri (production desktop). */
 function isTauri(): boolean {

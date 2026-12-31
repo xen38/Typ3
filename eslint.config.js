@@ -44,6 +44,7 @@ module.exports = [
         Buffer: 'readonly',
         process: 'readonly',
         console: 'readonly',
+        btoa: 'readonly',
       },
     },
   },

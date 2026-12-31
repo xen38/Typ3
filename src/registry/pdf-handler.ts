@@ -16,7 +16,7 @@ import { PDFDocument } from 'pdf-lib';
 // (e.g. for format detection/registration in jsdom) does not load pdfjs-dist,
 // which references DOM globals (e.g. DOMMatrix) not available in jsdom.
 function pdfParse() {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  // eslint-disable-next-line no-undef
   const { PDFParse } = require('pdf-parse');
   return PDFParse;
 }

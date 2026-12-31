@@ -239,6 +239,8 @@ Typ3 is separated into seven independent but interoperable layers:
 
 The editor remains modular new formats and capabilities can be added without changing core.
 
+**Blood layer (staged):** format detection (`blood/src/detection.blood`), validation engine (`blood/src/validation.blood`), and atomic file I/O (`blood/src/io.blood`) are ported from TS/Rust to Blood and staged; they compile with `npm run build:blood` once the Blood toolchain (Haswell/Zen+ CPU or Clang 16+ source build) is available, then get wired into `src-tauri/src/commands.rs` via CDylib.
+
 ---
 
 ### Tech Stack
@@ -250,6 +252,7 @@ The editor remains modular new formats and capabilities can be added without cha
 | Editor Engine | CodeMirror 6 |
 | Build Tool | Vite |
 | Desktop Runtime | Tauri v2 (Rust backend) |
+| Blood layer | Validation, atomic I/O, format detection (staged; `npm run build:blood`) |
 | Testing | Vitest + jsdom |
 | Linting | ESLint 9 (flat config) |
 | Formatting | Prettier |
@@ -278,6 +281,7 @@ The editor remains modular new formats and capabilities can be added without cha
 |---|---|
 | npm run dev | Start Vite dev server with Tauri |
 | npm run build | Type-check Vite production build |
+| npm run build:blood | Blood check + build → CDylib + wasm (needs Blood toolchain: Haswell/Zen+ CPU, or Clang 16+ source build) |
 | npm run test | Run Vitest test suite |
 | npm run lint | Run ESLint on src/ and tests/ |
 | npm run tauri | Run Tauri CLI commands |

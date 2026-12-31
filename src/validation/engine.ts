@@ -197,7 +197,6 @@ function validateRuby(text: string): Diagnostic[] {
   const diagnostics = validateBraces(text, 'ruby.syntax');
   const lines = text.split(/\r?\n/);
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
-    const line = lines[lineIndex]!;
     // Ruby: check for unbalanced `end` is complex; keep to brace balance only.
     // Skip comment lines starting with #.
   }

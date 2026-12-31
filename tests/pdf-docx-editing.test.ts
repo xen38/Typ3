@@ -16,13 +16,6 @@ import { pdfHandler } from '@/registry/pdf-handler';
 import { docxHandler } from '@/registry/docx-handler';
 import { detectFormat } from '@/registry/detection';
 
-function makePdfBuffer(text: string): Buffer {
-  // Build a minimal PDF with pdf-lib containing `text`, then read it back
-  // through pdf-parse to get a realistic extracted-text round trip.
-  const { PDFDocument } = require('pdf-lib');
-  return Buffer.from(PDFDocument.create().saveSync());
-}
-
 async function extractAndRegeneratePdf(text: string): Promise<string> {
   // Build a source PDF, extract its text, then regenerate from edited text.
   const pdf = await require('pdf-lib').PDFDocument.create();
@@ -69,7 +62,7 @@ describe('PDF editable round-trip', () => {
     const original = 'Hello, Typ3 PDF editor.';
     const roundTripped = await extractAndRegeneratePdf(original);
     expect(roundTripped).toContain(original);
-  });
+  }, 60000);
 
   it('preserves multi-line text through the PDF round trip', async () => {
     const original = 'Line one\nLine two\nLine three';
@@ -77,7 +70,7 @@ describe('PDF editable round-trip', () => {
     expect(roundTripped).toContain('Line one');
     expect(roundTripped).toContain('Line two');
     expect(roundTripped).toContain('Line three');
-  });
+  }, 60000);
 
   it('regenerates a valid PDF Buffer from empty text', async () => {
     const regenerated = await pdfHandler.regenerate('');

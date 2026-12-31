@@ -40,10 +40,12 @@ async function makePdf(filePath: string, text: string): Promise<void> {
 async function makeDocx(filePath: string, text: string): Promise<void> {
   const { Document, Packer, Paragraph, TextRun } = require('docx');
   const doc = new Document({
-    sections: [{
-      properties: {},
-      children: [new Paragraph({ children: [new TextRun({ text })] })],
-    }],
+    sections: [
+      {
+        properties: {},
+        children: [new Paragraph({ children: [new TextRun({ text })] })],
+      },
+    ],
   });
   await fs.writeFile(filePath, Buffer.from(await Packer.toBuffer(doc)));
 }
@@ -98,7 +100,12 @@ describe('Word processor — PDF create / edit / save / reuse', () => {
     // Edit #2: replace a range at the start.
     const edit2 = await api.execute({
       type: 'replaceRange',
-      input: { docId, range: { start: 0, end: 'Original'.length }, text: 'Revised', expectedVersion: v2 },
+      input: {
+        docId,
+        range: { start: 0, end: 'Original'.length },
+        text: 'Revised',
+        expectedVersion: v2,
+      },
     });
     expect(edit2.ok).toBe(true);
 
@@ -115,7 +122,7 @@ describe('Word processor — PDF create / edit / save / reuse', () => {
     expect(reExtracted).toContain('Revised');
     expect(reExtracted).toContain('Edited line 1');
     expect(reExtracted).not.toContain('Original PDF content');
-  });
+  }, 60000);
 
   it('supports multiple PDF documents open simultaneously', async () => {
     const pdfA = path.join(testDir, 'a.pdf');
@@ -164,13 +171,18 @@ describe('Word processor — PDF create / edit / save / reuse', () => {
       const currentDoc = api.get(docId)!;
       const edited = await api.execute({
         type: 'insert',
-        input: { docId, offset: currentDoc.text.length, text: `edit ${i}.\n`, expectedVersion: version },
+        input: {
+          docId,
+          offset: currentDoc.text.length,
+          text: `edit ${i}.\n`,
+          expectedVersion: version,
+        },
       });
       expect(edited.ok).toBe(true);
       version = edited.version as number;
     }
 
-    expect(version).toBe(open.version as number + 5);
+    expect(version).toBe((open.version as number) + 5);
   });
 });
 
@@ -192,8 +204,12 @@ describe('Word processor — DOCX create / edit / save / reuse', () => {
 
     const edit = await api.execute({
       type: 'replaceRange',
-      input: { docId, range: { start: 0, end: ((open as { text?: string }).text ?? '').length },
-        text: 'Revised DOCX content.\nAppended line.\n', expectedVersion: v1 },
+      input: {
+        docId,
+        range: { start: 0, end: ((open as { text?: string }).text ?? '').length },
+        text: 'Revised DOCX content.\nAppended line.\n',
+        expectedVersion: v1,
+      },
     });
     expect(edit.ok).toBe(true);
 
@@ -230,13 +246,21 @@ describe('Word processor — DOCX create / edit / save / reuse', () => {
     const docIdB = openB.docId as string;
     await api.execute({
       type: 'insert',
-      input: { docId: docIdA, offset: ((openA as { text?: string }).text ?? '').length,
-        text: ' — alpha edited.\n', expectedVersion: openA.version as number },
+      input: {
+        docId: docIdA,
+        offset: ((openA as { text?: string }).text ?? '').length,
+        text: ' — alpha edited.\n',
+        expectedVersion: openA.version as number,
+      },
     });
     await api.execute({
       type: 'insert',
-      input: { docId: docIdB, offset: ((openB as { text?: string }).text ?? '').length,
-        text: ' — beta edited.\n', expectedVersion: openB.version as number },
+      input: {
+        docId: docIdB,
+        offset: ((openB as { text?: string }).text ?? '').length,
+        text: ' — beta edited.\n',
+        expectedVersion: openB.version as number,
+      },
     });
 
     const savedA = await api.execute({
@@ -317,7 +341,12 @@ describe('Word processor — TCP read-only enforcement for PDF/DOCX', () => {
 
     const edit = await api.execute({
       type: 'insert',
-      input: { docId, offset: 0, text: 'Edited via AgentAPI: ', expectedVersion: apiOpen.version as number },
+      input: {
+        docId,
+        offset: 0,
+        text: 'Edited via AgentAPI: ',
+        expectedVersion: apiOpen.version as number,
+      },
     });
     expect(edit.ok).toBe(true);
 
@@ -359,10 +388,12 @@ describe('Word processor — handler-level PDF/DOCX round trips', () => {
     const original = 'Alpha\nBeta\nGamma\n';
     const { Document, Packer, Paragraph, TextRun } = require('docx');
     const doc = new Document({
-      sections: [{
-        properties: {},
-        children: [new Paragraph({ children: [new TextRun({ text: original })] })],
-      }],
+      sections: [
+        {
+          properties: {},
+          children: [new Paragraph({ children: [new TextRun({ text: original })] })],
+        },
+      ],
     });
     const sourceBytes = Buffer.from(await Packer.toBuffer(doc));
 

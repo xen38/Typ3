@@ -10,6 +10,7 @@
 
 import type { BinaryFormatHandler, DetectionHint } from './format-handler';
 
+// eslint-disable-next-line no-undef
 const mammoth = require('mammoth') as {
   extractRawText: (input: { buffer: Uint8Array }) => Promise<{ value: string; messages: unknown[] }>;
 };

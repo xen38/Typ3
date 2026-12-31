@@ -87,7 +87,7 @@ Workaround options:
 2. Build Blood from source with `BLOOD_CPU=generic` + Clang 16+.
 3. Proceed with the staged Blood sources now; compile them once the toolchain is available.
 
-The Blood sources are staged and syntactically representative; they compile when the toolchain is present.
+The Blood sources are staged; `detection.blood` uses a real extension-to-Format map (stub fixed), and `validation.blood`/`io.blood` are ports. They compile when the toolchain is present.
 
 ## 7. How the other tasks relate
 
