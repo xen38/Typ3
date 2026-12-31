@@ -21,6 +21,10 @@ function pdfParse() {
   return PDFParse;
 }
 
+/** Lossy-conversion warning shown before opening/saving a PDF. */
+export const PDF_LOSSY_WARNING =
+  'PDF editing is lossy: formatting, images, fonts, and layout are not preserved. Only extracted text is round-tripped.';
+
 /** Rough characters per line at 12pt on a 600pt-wide page. */
 const CHARS_PER_LINE = 85;
 const LINE_HEIGHT = 18;
@@ -62,6 +66,13 @@ export const pdfHandler: BinaryFormatHandler = {
     const parser = new (pdfParse())({ data: buffer });
     const result = await parser.getText();
     return result.text ?? '';
+  },
+
+  /** Page count from PDF metadata (0 if unavailable). */
+  pageCount: async (buffer: Uint8Array): Promise<number> => {
+    const parser = new (pdfParse())({ data: buffer });
+    const result = await parser.getText();
+    return typeof result.numpages === 'number' ? result.numpages : 0;
   },
 
   regenerate: async (text: string): Promise<Uint8Array> => {

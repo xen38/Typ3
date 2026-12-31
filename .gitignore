@@ -18,6 +18,10 @@ Thumbs.db
 src-tauri/target/
 src-tauri/gen/
 
+# Blood build artifacts (compiled CDylib + wasm; requires Blood toolchain)
+src-tauri/blood/
+src/blood-wasm/
+
 # IDE
 .idea/
 .vscode/

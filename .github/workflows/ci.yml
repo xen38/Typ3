@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint-and-test:
+    name: Lint & Test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check (tsc --noEmit)
+        run: npx tsc --noEmit
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Run test suite (vitest)
+        run: npm run test
+
+  cargo-check:
+    name: cargo check (Rust backend)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Check Tauri backend compiles
+        run: cargo check --manifest-path src-tauri/Cargo.toml
+
+  build-frontend:
+    name: Vite production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend (Vite)
+        run: npm run build
+
+  blood-build:
+    name: Blood build (if toolchain available)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for Blood toolchain
+        id: check-blood
+        run: |
+          if command -v blood >/dev/null 2>&1; then
+            echo "found=true" >> $GITHUB_OUTPUT
+          else
+            echo "found=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run build:blood
+        if: steps.check-blood.outputs.found == 'true'
+        run: npm run build:blood
+
+      - name: Note toolchain unavailable
+        if: steps.check-blood.outputs.found == 'false'
+        run: |
+          echo "::notice::Blood toolchain not available on this runner; skipping blood build."
+          echo "See BLOOD_BUILD_NOTES.md for toolchain requirements (Haswell/Zen+ CPU or Clang 16+ source build)."

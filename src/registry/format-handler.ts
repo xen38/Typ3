@@ -65,6 +65,8 @@ export interface FileFormatHandler {
 export interface BinaryFormatHandler extends FileFormatHandler {
   extract: (buffer: Uint8Array) => Promise<string>;
   regenerate: (text: string) => Promise<Uint8Array>;
+  /** Page count from binary metadata (PDF only; 0 if unavailable). */
+  pageCount?: (buffer: Uint8Array) => Promise<number>;
 }
 
 export interface FormatRegistry {

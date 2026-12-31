@@ -42,15 +42,63 @@ function jsonSyntaxDiagnostic(text: string, error: unknown): Diagnostic {
   };
 }
 
-function validateJson(text: string): Diagnostic[] {
+/** Remove trailing commas in objects/arrays (JSON5 / JSONC relaxation). */
+function stripTrailingCommas(text: string): string {
+  return text.replace(/,(\s*[}\]])/g, '$1');
+}
+
+/** Strip line comments and block comments (JSONC / JSON5 relaxation). */
+function stripComments(text: string): string {
+  return text
+    .replace(/\/\/[^\n\r]*/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function validateJsonStrict(text: string): Diagnostic[] {
   try {
-    // JSONC / JSON5 may carry // comments; strip them before parsing.
-    const stripped = text.replace(/\/\/[^\n\r]*/g, '');
-    JSON.parse(stripped);
+    JSON.parse(text);
     return [];
   } catch (error) {
     return [jsonSyntaxDiagnostic(text, error)];
   }
+}
+
+function validateJsonc(text: string): Diagnostic[] {
+  try {
+    JSON.parse(stripComments(text));
+    return [];
+  } catch (error) {
+    return [jsonSyntaxDiagnostic(text, error)];
+  }
+}
+
+function validateJson5(text: string): Diagnostic[] {
+  try {
+    JSON.parse(stripTrailingCommas(stripComments(text)));
+    return [];
+  } catch (error) {
+    return [jsonSyntaxDiagnostic(text, error)];
+  }
+}
+
+/** Sniff the delimiter from the first non-empty line (comma vs tab). */
+function sniffDelimiter(text: string): ',' | '\t' {
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    if (line.trim() === '') continue;
+    const tabs = (line.match(/\t/g) || []).length;
+    const commas = (line.match(/,/g) || []).length;
+    return tabs > commas ? '\t' : ',';
+  }
+  return ',';
+}
+
+function validateCsv(text: string): Diagnostic[] {
+  return validateDelimited(text, sniffDelimiter(text), 'csv.columns');
+}
+
+function validateTsv(text: string): Diagnostic[] {
+  return validateDelimited(text, sniffDelimiter(text), 'csv.columns');
 }
 
 function validateJsonl(text: string): Diagnostic[] {
@@ -427,14 +475,6 @@ function validateDelimited(
   return diagnostics;
 }
 
-function validateCsv(text: string): Diagnostic[] {
-  return validateDelimited(text, ',', 'csv.columns');
-}
-
-function validateTsv(text: string): Diagnostic[] {
-  return validateDelimited(text, '\t', 'csv.columns');
-}
-
 function validateEnv(text: string): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   const lines = text.split(/\r?\n/);
@@ -458,6 +498,133 @@ function validateEnv(text: string): Diagnostic[] {
     }
   }
   return diagnostics;
+}
+
+function validateIni(text: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  const sectionRe = /^\[[^\]]*\]$/;
+  const kvRe = /^[A-Za-z0-9_.-]+\s*[:=].*/;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const trimmed = lines[lineIndex]!.trim();
+    if (trimmed === '' || trimmed.startsWith('#') || trimmed.startsWith(';')) {
+      continue;
+    }
+    if (!sectionRe.test(trimmed) && !kvRe.test(trimmed)) {
+      diagnostics.push({
+        ruleId: 'ini.syntax',
+        message: 'invalid INI line (expected [section] or key=value)',
+        severity: 'error',
+        startLine: lineIndex,
+        startCol: 0,
+        endLine: lineIndex,
+        endCol: lines[lineIndex]!.length,
+        version: 0,
+      });
+    }
+  }
+  return diagnostics;
+}
+
+function validateSql(text: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  let parenDepth = 0;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex]!;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i]!;
+      if (ch === '(') parenDepth += 1;
+      else if (ch === ')') {
+        parenDepth -= 1;
+        if (parenDepth < 0) {
+          diagnostics.push({
+            ruleId: 'sql.syntax',
+            message: 'unmatched closing parenthesis',
+            severity: 'error',
+            startLine: lineIndex,
+            startCol: i,
+            endLine: lineIndex,
+            endCol: i + 1,
+            version: 0,
+          });
+          parenDepth = 0;
+        }
+      }
+    }
+    if (parenDepth < 0) parenDepth = 0;
+  }
+  if (parenDepth > 0) {
+    diagnostics.push({
+      ruleId: 'sql.syntax',
+      message: 'unclosed parenthesis',
+      severity: 'error',
+      startLine: lines.length - 1,
+      startCol: lines[lines.length - 1]!.length,
+      endLine: lines.length - 1,
+      endCol: lines[lines.length - 1]!.length,
+      version: 0,
+    });
+  }
+  return diagnostics;
+}
+
+const VOID_ELEMENTS = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
+  'meta', 'param', 'source', 'track', 'wbr',
+]);
+
+function validateHtml(text: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  const stack: { tag: string; line: number }[] = [];
+  const tagRe = /<(\/?)([A-Za-z][A-Za-z0-9-]*)([^>]*)?>/g;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex]!;
+    let match: RegExpExecArray | null;
+    tagRe.lastIndex = 0;
+    while ((match = tagRe.exec(line)) !== null) {
+      const isClosing = match[1] === '/';
+      const tag = match[2]!.toLowerCase();
+      const full = match[0]!;
+      const selfClosing = full.trim().endsWith('/>');
+      if (VOID_ELEMENTS.has(tag)) continue;
+      if (isClosing) {
+        const top = stack.pop();
+        if (top === undefined || top.tag !== tag) {
+          diagnostics.push({
+            ruleId: 'html.tag',
+            message: `unmatched closing tag </${tag}>`,
+            severity: 'error',
+            startLine: lineIndex,
+            startCol: match.index,
+            endLine: lineIndex,
+            endCol: match.index + full.length,
+            version: 0,
+          });
+        }
+      } else if (!selfClosing) {
+        stack.push({ tag, line: lineIndex });
+      }
+    }
+  }
+  for (const entry of stack) {
+    diagnostics.push({
+      ruleId: 'html.tag',
+      message: `unclosed tag <${entry.tag}>`,
+      severity: 'error',
+      startLine: entry.line,
+      startCol: 0,
+      endLine: entry.line,
+      endCol: 0,
+      version: 0,
+    });
+  }
+  return diagnostics;
+}
+
+function validateCss(text: string): Diagnostic[] {
+  return validateBraces(text, 'css.syntax');
 }
 
 function validateDiff(text: string): Diagnostic[] {
@@ -486,9 +653,11 @@ function validateDiff(text: string): Diagnostic[] {
 function builtinValidator(formatId: string): (text: string) => Diagnostic[] {
   switch (formatId) {
     case 'json':
+      return validateJsonStrict;
     case 'jsonc':
+      return validateJsonc;
     case 'json5':
-      return validateJson;
+      return validateJson5;
     case 'jsonl':
       return validateJsonl;
     case 'yaml':
@@ -557,8 +726,23 @@ function builtinValidator(formatId: string): (text: string) => Diagnostic[] {
     case 'graphql':
     case 'gql':
       return validateGraphql;
+    case 'ini':
+    case 'properties':
+      return validateIni;
+    case 'sql':
+      return validateSql;
+    case 'html':
+      return validateHtml;
+    case 'css':
+      return validateCss;
     case 'plain-text':
     case 'markdown':
+    case 'r':
+    case 'julia':
+    case 'perl':
+    case 'haskell':
+    case 'zig':
+    case 'asm':
     default:
       return validatePlain;
   }

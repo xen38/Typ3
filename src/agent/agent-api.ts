@@ -12,6 +12,7 @@ import type {
   AgentOperation,
   AgentAPI,
   DocId,
+  Range,
   OpResult,
   OpenDocumentInput,
   OpenDocumentResult,
@@ -173,12 +174,22 @@ function splitExtension(path: string): { extension: string; basename: string } {
   return { extension: fullName.slice(dotIdx).toLowerCase(), basename: fullName.slice(0, dotIdx) };
 }
 
+/** Shape of an audit-log entry recorded for every agent operation. */
+interface AuditEntry {
+  op: string;
+  docId: DocId;
+  timestamp: number;
+  ok: boolean;
+  error?: string;
+}
+
 /** Real AgentAPI implementation backed by an in-memory document store. */
 export class AgentApiImpl implements AgentAPI {
   private docs = new Map<DocId, Document>();
   private io: FileIO;
   private validation = new ValidationEngineImpl();
   private registry = new FormatRegistry();
+  private _auditLog: AuditEntry[] = [];
 
   constructor(io?: FileIO) {
     this.io = io ?? defaultFileIO;
@@ -195,31 +206,92 @@ export class AgentApiImpl implements AgentAPI {
     return this.docs.get(docId);
   }
 
-  async execute(op: AgentOperation): Promise<OpResult> {
-    switch (op.type) {
-      case 'openDocument':
-        return this.openDocument(op.input);
-      case 'readRange':
-        return this.readRange(op.input);
-      case 'insert':
-        return this.insert(op.input);
-      case 'replaceRange':
-        return this.replaceRange(op.input);
-      case 'append':
-        return this.append(op.input);
-      case 'applyPatch':
-        return this.applyPatch(op.input);
-      case 'editJsonlRecord':
-        return this.editJsonlRecord(op.input);
-      case 'validateDocument':
-        return this.validateDocument(op.input);
-      case 'saveDocument':
-        return this.saveDocument(op.input);
-      case 'detectConflicts':
-        return this.detectConflicts(op.input);
-      default:
-        return failResult('unknown', 0, `Unknown operation: ${(op as { type: string }).type}`);
+  /** Read-only audit log of every executed operation. */
+  get auditLog(): readonly AuditEntry[] {
+    return this._auditLog;
+  }
+
+  /** Validate that an operation's input has all required fields. */
+  private validateInput(op: AgentOperation): string | null {
+    const input = op.input as unknown as Record<string, unknown>;
+    const required: Record<string, string[]> = {
+      openDocument: ['path'],
+      readRange: ['docId', 'range'],
+      insert: ['docId', 'offset', 'text'],
+      replaceRange: ['docId', 'range', 'text'],
+      append: ['docId', 'text'],
+      applyPatch: ['docId', 'patch'],
+      editJsonlRecord: ['docId', 'key', 'record'],
+      validateDocument: ['docId'],
+      saveDocument: ['docId'],
+      detectConflicts: ['docId'],
+    };
+    const fields = required[op.type];
+    if (!fields) {
+      return `Unknown operation: ${op.type}`;
     }
+    for (const field of fields) {
+      if (input[field] === undefined || input[field] === null) {
+        return `Missing required field "${field}" for operation "${op.type}"`;
+      }
+      if (field === 'range') {
+        const range = input.range as Range | undefined;
+        if (range === undefined || range.start === undefined) {
+          return 'Missing required field "range.start"';
+        }
+      }
+      if (field === 'path' && typeof input.path !== 'string') {
+        return 'Field "path" must be a string';
+      }
+    }
+    return null;
+  }
+
+  async execute(op: AgentOperation): Promise<OpResult> {
+    // Validate input shape before dispatch.
+    const validationError = this.validateInput(op);
+    if (validationError !== null) {
+      const entry: AuditEntry = { op: op.type, docId: 'unknown', timestamp: now(), ok: false, error: validationError };
+      this._auditLog.push(entry);
+      return failResult('unknown', 0, validationError);
+    }
+
+    const result = await (() => {
+      switch (op.type) {
+        case 'openDocument':
+          return this.openDocument(op.input);
+        case 'readRange':
+          return this.readRange(op.input);
+        case 'insert':
+          return this.insert(op.input);
+        case 'replaceRange':
+          return this.replaceRange(op.input);
+        case 'append':
+          return this.append(op.input);
+        case 'applyPatch':
+          return this.applyPatch(op.input);
+        case 'editJsonlRecord':
+          return this.editJsonlRecord(op.input);
+        case 'validateDocument':
+          return this.validateDocument(op.input);
+        case 'saveDocument':
+          return this.saveDocument(op.input);
+        case 'detectConflicts':
+          return this.detectConflicts(op.input);
+        default:
+          return failResult('unknown', 0, `Unknown operation: ${(op as { type: string }).type}`);
+      }
+    })();
+
+    // Record in audit log.
+    this._auditLog.push({
+      op: op.type,
+      docId: result.docId,
+      timestamp: now(),
+      ok: result.ok,
+      ...(result.error ? { error: result.error } : {}),
+    });
+    return result;
   }
 
   /* ── openDocument ──────────────────────────────────────────────── */

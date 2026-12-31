@@ -99,6 +99,11 @@ Both child sessions report progress back to this coordinator session.
 ## 8. Immediate next steps
 
 1. Verify Blood toolchain on a supported CPU (Haswell/Zen+), then run `./scripts/build-blood.sh`.
-2. Wire the Blood CDylib into `src-tauri/src/commands.rs` (call `validation`, `io`, `detection` from Blood).
-3. Replace TS validation/detection implementations with FFI calls to Blood (keeping TS shims as fallback).
+2. [FUTURE SESSION] Wire the Blood CDylib into `src-tauri/src/commands.rs` (call `validation`, `io`, `detection` from Blood).
+3. [FUTURE SESSION] Replace TS validation/detection implementations with FFI calls to Blood (keeping TS shims as fallback).
 4. Task 2 & Task 3 continue independently; coordinate handler/diagnostic contracts through this session.
+
+### Notation: deferrable to a future session
+
+- Blood CDylib wiring into `src-tauri/src/commands.rs` — blocked on Blood toolchain (Haswell/Zen+ CPU or Clang 16+ source build via `BLOOD_CPU=generic`). Cannot run `blood check`/`blood build` in this environment. Schedule for a future session on a supported machine.
+- Once compiled, `scripts/build-blood.sh` (`blood check && blood build`) produces the CDylib + wasm; then link into `src-tauri/` and expose through existing Tauri commands.

@@ -17,6 +17,10 @@ const mammoth = require('mammoth') as {
 
 import { Document, Packer, Paragraph, TextRun } from 'docx';
 
+/** Lossy-conversion warning shown before opening/saving a DOCX. */
+export const DOCX_LOSSY_WARNING =
+  'DOCX editing is lossy: formatting, images, fonts, and layout are not preserved. Only extracted text is round-tripped.';
+
 /** Maximum characters per regenerated paragraph line. */
 const MAX_CHARS_PER_LINE = 100;
 
